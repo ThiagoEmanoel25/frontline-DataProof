@@ -1,5 +1,7 @@
 :root{--bg:#f6f7f9;--card:#fff;--text:#14181f;--muted:#5b6472;--line:#e1e5eb;--brand:#2453d6;--brand-ink:#fff;--ok:#1f7a4a;--bad:#b42318;--warn:#8a5a00;--radius:10px;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--text:#e8ebf0;--muted:#9aa3b2;--line:#2a313b;--brand:#6e95ff;--brand-ink:#0b1020;--ok:#4cc38a;--bad:#ff8a80;--warn:#ffcf66}}
+/* As instruções mantêm o visual claro da trilha, inclusive em sistemas no modo escuro. */
+body:has(section[aria-label="Regras da prova"]){--bg:#f6f7f9;--card:#fff;--text:#14181f;--muted:#5b6472;--line:#e1e5eb;--brand:#2453d6;--brand-ink:#fff;--ok:#1f7a4a;--bad:#b42318;--warn:#8a5a00;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
 a{color:var(--brand)}

@@ -27,6 +27,10 @@ describe('integração de URLs e detecção do DataProof Exam / Plano B', () => 
     expect(sebLaunchUrl('http://localhost:3000')).toBe('seb://localhost:3000/dataproof.seb');
     expect(sebLaunchUrl('http://127.0.0.1:3100/qualquer')).toBe('seb://127.0.0.1:3100/dataproof.seb');
     expect(sebLaunchUrl('https://demo.dataproof.app')).toBe('sebs://demo.dataproof.app/dataproof.seb');
+    expect(sebLaunchUrl('https://demo.dataproof.app', '6b1e9b3a79856d582e88b923')).toBe(
+      'sebs://demo.dataproof.app/dataproof.seb?attemptId=6b1e9b3a79856d582e88b923',
+    );
+    expect(() => sebLaunchUrl('https://demo.dataproof.app', '../outro')).toThrow(/Identificador de tentativa inválido/);
   });
 
   it('constrói QuitUrl = {origem}/sair-prova alinhado ao executável', () => {

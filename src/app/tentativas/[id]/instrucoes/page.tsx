@@ -30,7 +30,7 @@ const RULES = [
 
 export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]/instrucoes'>) {
   const { id } = await params;
-  const session = await requireUser();
+  const session = await requireUser(`/tentativas/${id}/instrucoes`);
   const attempt = await getOwnAttempt(session, id).catch(error => {
     if (error instanceof NotFoundError) notFound();
     throw error;
@@ -45,7 +45,7 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
   const attemptOpen = attempt.state === 'in_progress';
   const downloadUrl = env().DATAPROOF_EXAM_DOWNLOAD_URL ?? DEFAULT_DATAPROOF_EXAM_DOWNLOAD_URL;
   const launchUrl = dataproofLaunchUrl(id);
-  const planBLaunchUrl = sebLaunchUrl(origin);
+  const planBLaunchUrl = sebLaunchUrl(origin, id);
   const examUrl = `/tentativas/${id}/desafio`;
 
   return (
@@ -122,7 +122,7 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
                 </a>
               </div>
               <p className="small muted">
-                Ao abrir pelo botão acima, faça login na sua conta dentro do DataProof Exam (a sessão começa limpa por segurança) e confirme o início da prova.
+                O aplicativo abre esta tentativa. Se precisar entrar na sua conta, você volta a estas instruções após o login para iniciar a prova.
               </p>
               <p className="small muted" style={{ marginBottom: 0 }}>
                 Já está no ambiente autorizado ou em modo de verificação local?{' '}
@@ -160,11 +160,12 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
                 Caso sua máquina bloqueie executáveis sem assinatura comercial ou utilize macOS, use o{' '}
                 <b>Safe Exam Browser oficial</b> com o arquivo de configuração da DataProof (mesma política de segurança, saída limpa em <code>{EXAM_QUIT_PATH}</code> e lista de {PROHIBITED_EXECUTABLE_NAMES.length} processos proibidos).
               </p>
+              <p className="small muted">Ao entrar com a conta que iniciou esta tentativa, o SEB volta a estas instruções para você continuar.</p>
               <div className="row" style={{ marginTop: 10 }}>
                 <a className="btn ghost" href={planBLaunchUrl}>
                   Abrir no Safe Exam Browser (Plano B)
                 </a>
-                <a className="btn ghost" href={SEB_CONFIG_PATH}>
+                <a className="btn ghost" href={`${SEB_CONFIG_PATH}?attemptId=${id}`}>
                   Baixar configuração dataproof.seb
                 </a>
                 <a className="small" href={OFFICIAL_SEB_DOWNLOAD_URL} target="_blank" rel="noreferrer">

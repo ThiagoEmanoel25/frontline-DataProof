@@ -10,7 +10,13 @@ export const dynamic = 'force-dynamic';
  * alinhado à blacklist de 73 processos proibidos da E5 e `quitURL = {origem}/sair-prova`.
  */
 export function GET(request: Request) {
-  const siteUrl = publicOrigin(request.headers, request.url);
+  const requestUrl = new URL(request.url);
+  const attemptId = requestUrl.searchParams.get('attemptId');
+  if (attemptId !== null && !/^[a-f0-9]{24}$/i.test(attemptId)) {
+    return new NextResponse('Identificador de tentativa inválido.', { status: 400 });
+  }
+  const origin = publicOrigin(request.headers, request.url);
+  const siteUrl = attemptId ? `${origin}/tentativas/${attemptId}/instrucoes` : origin;
   const { SEB_QUIT_PASSWORD, SEB_EXAM_KEY_SALT } = env();
   const plist = buildSebConfig({
     siteUrl,

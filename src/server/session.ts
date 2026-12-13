@@ -6,6 +6,7 @@ import { ObjectId, type Db } from 'mongodb';
 import bcrypt from 'bcryptjs';
 import { env } from './env';
 import { col, db, type Role } from './db';
+import { authPageUrl, safeAuthReturnTo } from '@/domain/auth-return';
 
 const COOKIE = 'dp_session';
 const MAX_AGE = 60 * 60 * 24 * 7;
@@ -42,9 +43,9 @@ export async function getSession(): Promise<Session | null> {
   }
 }
 
-export async function requireUser(): Promise<Session> {
+export async function requireUser(returnTo?: string): Promise<Session> {
   const s = await getSession();
-  if (!s) redirect('/entrar');
+  if (!s) redirect(authPageUrl('entrar', safeAuthReturnTo(returnTo)));
   return s;
 }
 

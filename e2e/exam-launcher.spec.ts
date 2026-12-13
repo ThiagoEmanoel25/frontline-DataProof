@@ -7,19 +7,21 @@ const shot = (page: Page, name: string) =>
 const uniq = () => randomBytes(4).toString('hex');
 
 async function signUp(page: Page, name: string) {
+  const email = `${name.toLowerCase()}-${uniq()}@example.test`;
   await page.goto('/cadastro');
   await page.getByLabel('Nome').fill(name);
-  await page.getByLabel('E-mail').fill(`${name.toLowerCase()}-${uniq()}@example.test`);
+  await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill('senha-de-teste-123');
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await expect(page).toHaveURL(/\/trilhas$/);
+  return email;
 }
 
 test('entrada DataProof Exam, fallback Plano B (/dataproof.seb) e saída limpa (/sair-prova)', async ({
   page,
   browser,
 }) => {
-  await signUp(page, 'CandidatoExam');
+  const accountEmail = await signUp(page, 'CandidatoExam');
   await page.locator('[data-track="ai-engineer"]').getByRole('button', { name: 'Iniciar tentativa' }).click();
   await expect(page).toHaveURL(/\/tentativas\/[a-f0-9]{24}$/);
   const attemptId = new URL(page.url()).pathname.split('/').pop()!;
@@ -37,9 +39,26 @@ test('entrada DataProof Exam, fallback Plano B (/dataproof.seb) e saída limpa (
   await expect(page.getByRole('heading', { name: /Guia rápido de instalação/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Abrir no Safe Exam Browser (Plano B)' })).toHaveAttribute(
     'href',
-    'seb://127.0.0.1:3100/dataproof.seb',
+    `seb://127.0.0.1:3100/dataproof.seb?attemptId=${attemptId}`,
   );
   await shot(page, '17-instrucoes-dataproof-exam');
+
+  // O SEB inicia com cookies limpos: a entrada deve retomar esta tentativa.
+  const cleanSebContext = await browser.newContext({ userAgent: 'SEB/3.10.0' });
+  const cleanSebPage = await cleanSebContext.newPage();
+  await cleanSebPage.goto(`/tentativas/${attemptId}/instrucoes`);
+  await expect(cleanSebPage).toHaveURL(/\/entrar\?returnTo=/);
+  await cleanSebPage.getByRole('navigation').getByRole('link', { name: 'Criar conta' }).click();
+  await expect(cleanSebPage).toHaveURL(/\/cadastro\?returnTo=/);
+  await cleanSebPage.getByRole('navigation').getByRole('link', { name: 'Entrar' }).click();
+  await expect(cleanSebPage).toHaveURL(/\/entrar\?returnTo=/);
+  await cleanSebPage.reload();
+  await cleanSebPage.getByLabel('E-mail').fill(accountEmail);
+  await cleanSebPage.getByLabel('Senha').fill('senha-de-teste-123');
+  await cleanSebPage.getByRole('button', { name: 'Entrar' }).click();
+  await expect(cleanSebPage).toHaveURL(`/tentativas/${attemptId}/instrucoes`);
+  await expect(cleanSebPage.getByRole('link', { name: 'Iniciar prova' })).toBeVisible();
+  await cleanSebContext.close();
 
   // Isolamento: outro aluno não acessa as instruções da tentativa alheia.
   const otherContext = await browser.newContext();
@@ -77,6 +96,11 @@ test('entrada DataProof Exam, fallback Plano B (/dataproof.seb) e saída limpa (
   expect(sebResponse.headers()['cache-control']).toContain('no-store');
   const sebXml = await sebResponse.text();
   expect(sebXml).toContain('<key>quitURL</key>\n  <string>http://127.0.0.1:3100/sair-prova</string>');
+  const attemptSebResponse = await page.request.get(`/dataproof.seb?attemptId=${attemptId}`);
+  expect(attemptSebResponse.status()).toBe(200);
+  expect(await attemptSebResponse.text()).toContain(
+    `<key>startURL</key>\n  <string>http://127.0.0.1:3100/tentativas/${attemptId}/instrucoes</string>`,
+  );
   expect(sebXml).toContain('<key>sendBrowserExamKey</key>\n  <true />');
   for (const executable of PROHIBITED_EXECUTABLE_NAMES) {
     expect(sebXml).toContain(`<string>${executable}</string>`);

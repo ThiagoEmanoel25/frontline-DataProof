@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { col, db } from '@/server/db';
 import { endSession, hashPassword, startSession, verifyPassword } from '@/server/session';
 import type { FormState } from '@/app/action-state';
+import { safeAuthReturnTo } from '@/domain/auth-return';
 
 const SignUp = z.object({
   name: z.string().trim().min(2, 'Informe seu nome').max(80),
@@ -24,7 +25,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     throw e;
   }
   await startSession({ userId: _id, role: 'student', name: parsed.data.name });
-  redirect('/trilhas');
+  redirect(safeAuthReturnTo(form.get('returnTo')) ?? '/trilhas');
 }
 
 const SignIn = z.object({ email: z.string().trim().toLowerCase().email('E-mail inválido'), password: z.string().min(1, 'Informe a senha') });
@@ -36,7 +37,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   // Mesma mensagem para e-mail inexistente e senha errada.
   if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) return { error: 'E-mail ou senha incorretos.' };
   await startSession({ userId: user._id, role: user.role, name: user.name });
-  redirect(user.role === 'admin' ? '/admin' : '/trilhas');
+  redirect(user.role === 'admin' ? '/admin' : (safeAuthReturnTo(form.get('returnTo')) ?? '/trilhas'));
 }
 
 export async function signOut() {
