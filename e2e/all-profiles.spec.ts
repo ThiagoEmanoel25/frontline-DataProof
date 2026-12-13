@@ -1,3 +1,4 @@
+import { enterExam } from './seb-handoff';
 import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
@@ -26,7 +27,7 @@ test('A9: os três perfis percorrem o mesmo fluxo de tentativa e envio', async (
     await page.getByRole('link', { name: 'Abrir desafio' }).click();
     await expect(page).toHaveURL(/\/tentativas\/[a-f0-9]{24}\/instrucoes$/);
     await expect(page.getByRole('heading', { name: 'Antes de começar a prova' })).toBeVisible();
-    await page.getByRole('link', { name: 'Iniciar prova' }).click();
+    await enterExam(page, page.url());
     await expect(page).toHaveURL(/\/tentativas\/[a-f0-9]{24}\/desafio$/);
     const challengeUrl = page.url();
 
@@ -39,7 +40,7 @@ test('A9: os três perfis percorrem o mesmo fluxo de tentativa e envio', async (
     await expect(exam.locator('ol > li.question-item')).toHaveCount(1);
     await expect(exam.getByLabel('Progresso da prova')).toHaveText('Questão 1 de 8');
     for (let index = 1; index < 7; index++) {
-      if (profile.id === 'data-engineer' && index <= 2) {
+      if (index <= 2) {
         await exam.getByRole('textbox', { name: /Justificativa da questão/ }).fill(
           index === 1 ? 'Comparei os identificadores para remover duplicatas.' : 'Validei a receita agregada por loja e data.',
         );
@@ -59,13 +60,11 @@ test('A9: os três perfis percorrem o mesmo fluxo de tentativa e envio', async (
     await exam.getByRole('button', { name: 'Próxima questão' }).click();
     await expect(editor).toBeVisible();
     await exam.getByRole('button', { name: 'Enviar prova final' }).click();
-    if (profile.id === 'data-engineer') {
-      await expect(page).toHaveURL(challengeUrl.replace(/\/desafio$/, '/defesa'));
-      await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
-      await expect(page.getByText(/Comparei os identificadores para remover duplicatas/)).toBeVisible();
-      await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-entrevista-sem-csv.png`, fullPage: true });
-      await page.goto(challengeUrl);
-    }
+    await expect(page).toHaveURL(challengeUrl.replace(/\/desafio$/, '/defesa'));
+    await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+    await expect(page.getByText(/Comparei os identificadores para remover duplicatas/)).toBeVisible();
+    await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-entrevista-${profile.id}.png`, fullPage: true });
+    await page.goto(challengeUrl);
     await expect(page.getByText('Prova enviada em')).toBeVisible();
     await page.goto('/trilhas');
   }

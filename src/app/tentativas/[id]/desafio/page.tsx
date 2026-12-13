@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import { Header } from '@/components/Header';
 import { ActionForm } from '@/components/ActionForm';
 import { requireUser } from '@/server/session';
@@ -13,7 +14,7 @@ import { uploadOutputs } from '@/app/submission-actions';
 import { acceptConsent } from '@/app/consent-actions';
 import { ensureAttemptExam, QuestionBankUnavailableError } from '@/server/data-engineer-exam';
 import { getAiCorrection } from '@/server/ai-correction';
-import { EXAM_QUIT_PATH } from '@/domain/exam-browser';
+import { EXAM_QUIT_PATH, isExamBrowserUserAgent } from '@/domain/exam-browser';
 import { getTrack } from '@/domain/tracks';
 
 export const dynamic = 'force-dynamic';
@@ -30,13 +31,14 @@ export default async function Desafio({ params }: PageProps<'/tentativas/[id]/de
   const track = getTrack(attempt.trackId);
   if (!track) notFound();
   const dataEngineer = attempt.trackId === 'data-engineer';
+  const insideExamBrowser = isExamBrowserUserAgent((await headers()).get('user-agent'));
   if (attempt.userId.equals(session.userId) && attempt.state === 'disqualified') return (<><Header /><main className="challenge-page">
     <p className="small"><Link href={`/tentativas/${id}`}>← Voltar à trilha</Link></p>
     <h1>Desafio: {track.title}</h1>
     <section className="card" role="alert"><h2>Tentativa desclassificada</h2>
       <p>A prova ficou oculta ao trocar de aba. A tentativa foi encerrada no servidor e as respostas não podem mais ser alteradas ou enviadas.</p>
       <p className="small muted">Se isso ocorreu por engano, fale com a equipe responsável pela avaliação.</p>
-      <p style={{ marginBottom: 0 }}><a className="btn ghost" href={EXAM_QUIT_PATH}>Encerrar aplicativo de prova</a></p>
+      {insideExamBrowser && <p style={{ marginBottom: 0 }}><a className="btn ghost" href={EXAM_QUIT_PATH}>Encerrar aplicativo de prova</a></p>}
     </section>
   </main></>);
   const [last, count, publicExam, aiCorrection] = await Promise.all([
@@ -66,7 +68,7 @@ export default async function Desafio({ params }: PageProps<'/tentativas/[id]/de
         initialAnswers={own ? attempt.candidateAnswers ?? [] : []}
         canEdit={own && attempt.state === 'in_progress'}
         showAnswers={own}
-        defenseHref={dataEngineer ? `/tentativas/${id}/defesa` : undefined}
+        defenseHref={`/tentativas/${id}/defesa`}
       />
     </section>
   );
@@ -74,17 +76,17 @@ export default async function Desafio({ params }: PageProps<'/tentativas/[id]/de
     {own && attempt.state === 'submitted' && attempt.submittedAt && (
       <div className="spread" style={{ marginTop: 12, alignItems: 'center' }}>
         <p className="challenge-submitted" role="status" style={{ margin: 0 }}>Prova enviada em {attempt.submittedAt.toLocaleString('pt-BR')}.</p>
-        <a className="btn ghost" href={EXAM_QUIT_PATH}>Encerrar aplicativo de prova</a>
+        {insideExamBrowser && <a className="btn ghost" href={EXAM_QUIT_PATH}>Encerrar aplicativo de prova</a>}
       </div>
     )}
-    {dataEngineer && own && attempt.state === 'submitted' && (
+    {own && attempt.state === 'submitted' && (
       <p><Link className="btn" href={`/tentativas/${id}/defesa`}>Abrir entrevista com IA</Link></p>
     )}
     {own && attempt.state === 'submitted' && <section className="card" aria-label="Correção da prova">
       <h3>Correção da prova</h3>
       {aiCorrection?.status === 'completed' && aiCorrection.grade ? <>
         <p>Análise: <b>{aiCorrection.grade.analysisPoints} de 20</b> · Prática: <b>{aiCorrection.grade.practicePoints} de 30</b> · Qualidade: <b>{aiCorrection.grade.qualityPoints} de 15</b>.</p>
-        <p className="small muted">Correção registrada com modelo {aiCorrection.model} e prompt {aiCorrection.promptVersion}.{dataEngineer && ' A avaliação da entrevista aparece no resultado.'}</p>
+        <p className="small muted">Correção registrada com modelo {aiCorrection.model} e prompt {aiCorrection.promptVersion}. A avaliação da entrevista aparece no resultado.</p>
       </> : aiCorrection?.status === 'error'
         ? <p className="small" role="status">A correção por IA não foi concluída. Suas respostas foram preservadas para revisão, sem reprovação automática.</p>
         : <p className="small" role="status">A correção por IA está pendente. Suas respostas foram preservadas.</p>}
@@ -116,8 +118,8 @@ export default async function Desafio({ params }: PageProps<'/tentativas/[id]/de
       <h1>Desafio: {track.title}</h1>
       <p className="muted challenge-description">{dataEngineer ? <>Limpe o lote, remova duplicatas, calcule a receita diária por loja e prove que reexecutar o mesmo lote não duplica registros. O enunciado completo está em <a href="https://github.com/ProgramadoresSemPatria/frontline-DataProof/blob/main/challenges/data-engineer/README.md" target="_blank" rel="noreferrer">challenges/data-engineer</a>.</> : track.challenge}</p>
     </div>
-    <details className="challenge-guidance"><summary>Respostas salvas automaticamente · veja as orientações da prova</summary><p className="small">O envio final encerra a prova. {dataEngineer && 'A entrevista com IA abre em seguida. O envio de CSV é opcional e serve para uma avaliação preliminar. '}Os testes visíveis do editor são informativos e não alteram a nota. A correção por IA é aplicada após o envio quando habilitada. Uso de IA permitido com declaração (regra proposta).</p></details>
-    {!exam ? content : !hasConsent(attempt.consent) ? <ConsentCard attemptId={id} includesDefense={dataEngineer} /> : <ExamMode attemptId={id}>{content}</ExamMode>}
+    <details className="challenge-guidance"><summary>Respostas salvas automaticamente · veja as orientações da prova</summary><p className="small">O envio final encerra a prova e abre a entrevista com IA. {dataEngineer && 'O envio de CSV é opcional e serve para uma avaliação preliminar. '}Os testes visíveis do editor são informativos e não alteram a nota. A correção por IA é aplicada após o envio quando habilitada. Uso de IA permitido com declaração (regra proposta).</p></details>
+    {!exam ? content : !hasConsent(attempt.consent) ? <ConsentCard attemptId={id} includesDefense /> : <ExamMode attemptId={id}>{content}</ExamMode>}
   </main></>);
 }
 

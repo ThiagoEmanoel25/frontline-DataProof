@@ -6,18 +6,19 @@ import { ObjectId, type Db } from 'mongodb';
 import bcrypt from 'bcryptjs';
 import { env } from './env';
 import { col, db, type Role } from './db';
+import { authPageUrl, safeAuthReturnTo } from '@/domain/auth-return';
 
 const COOKIE = 'dp_session';
 const MAX_AGE = 60 * 60 * 24 * 7;
 const key = () => new TextEncoder().encode(env().SESSION_SECRET);
 
-export type Session = { userId: ObjectId; role: Role; name: string };
+export type Session = { userId: ObjectId; role: Role; name: string; examAttemptId?: string };
 
 export const hashPassword = (password: string) => bcrypt.hash(password, 12);
 export const verifyPassword = (password: string, hash: string) => bcrypt.compare(password, hash);
 
-export async function startSession(s: { userId: ObjectId; role: Role; name: string }) {
-  const token = await new SignJWT({ role: s.role, name: s.name }).setProtectedHeader({ alg: 'HS256' })
+export async function startSession(s: Session) {
+  const token = await new SignJWT({ role: s.role, name: s.name, ...(s.examAttemptId ? { examAttemptId: s.examAttemptId } : {}) }).setProtectedHeader({ alg: 'HS256' })
     .setSubject(s.userId.toHexString()).setIssuedAt().setExpirationTime(`${MAX_AGE}s`).sign(key());
   (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: MAX_AGE });
 }
@@ -34,7 +35,9 @@ export async function getSession(): Promise<Session | null> {
     const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] });
     if (!payload.sub || !ObjectId.isValid(payload.sub)) return null;
     const role = payload.role === 'admin' ? 'admin' : 'student';
-    return { userId: new ObjectId(payload.sub), role, name: String(payload.name ?? '') };
+    return { userId: new ObjectId(payload.sub), role, name: String(payload.name ?? ''),
+      ...(typeof payload.examAttemptId === 'string' && /^[a-f0-9]{24}$/i.test(payload.examAttemptId)
+        ? { examAttemptId: payload.examAttemptId } : {}) };
   } catch (error) {
     // Token inválido, expirado ou adulterado = sem sessão. Outros erros (ex.: configuração) devem aparecer.
     if (error instanceof errors.JOSEError) return null;
@@ -42,9 +45,9 @@ export async function getSession(): Promise<Session | null> {
   }
 }
 
-export async function requireUser(): Promise<Session> {
+export async function requireUser(returnTo?: string): Promise<Session> {
   const s = await getSession();
-  if (!s) redirect('/entrar');
+  if (!s) redirect(authPageUrl('entrar', safeAuthReturnTo(returnTo)));
   return s;
 }
 

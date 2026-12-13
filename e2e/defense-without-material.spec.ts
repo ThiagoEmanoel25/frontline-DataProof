@@ -1,3 +1,4 @@
+import { enterExam } from './seb-handoff';
 import { randomUUID } from 'node:crypto';
 import { MongoClient, ObjectId } from 'mongodb';
 import { expect, test } from '@playwright/test';
@@ -16,7 +17,7 @@ test('prova só com alternativas mantém o envio e explica por que a decisão es
 
   await page.getByRole('link', { name: 'Abrir desafio' }).click();
   await expect(page).toHaveURL(/\/tentativas\/[a-f0-9]{24}\/instrucoes$/);
-  await page.getByRole('link', { name: 'Iniciar prova' }).click();
+  await enterExam(page, page.url());
   await page.getByLabel(/Li e aceito/).check();
   await page.getByRole('button', { name: 'Aceitar e continuar' }).click();
   await page.getByRole('button', { name: 'Iniciar prova (tela cheia)' }).click();

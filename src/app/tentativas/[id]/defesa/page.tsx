@@ -60,7 +60,8 @@ export default async function Defesa({ params }: PageProps<'/tentativas/[id]/def
       <p>Suas respostas estão salvas. A decisão permanece pendente.</p>
       <Link className="defense-result" href={`/tentativas/${id}/resultado`}>Consultar situação da tentativa</Link>
     </section>}
-    {interview.status === 'error' && <p className="defense-alert" role="status">{interview.message}</p>}
+    {interview.status === 'error' && <><p className="defense-alert" role="status">{interview.message}</p>
+      <Link className="defense-result" href={`/tentativas/${id}/resultado`}>Consultar situação da tentativa</Link></>}
     {ready && <>
       <DefenseRecorder attemptId={id} questions={interview.questions.questions} initialProgress={interview.progress} />
       <Link className="defense-result" href={`/tentativas/${id}/resultado`}>Ver resultado e revisão humana <span aria-hidden="true">↗</span></Link>

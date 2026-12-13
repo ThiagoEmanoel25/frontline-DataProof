@@ -1,5 +1,18 @@
 # Quadro de prioridades do DataProof
 
+## Integração admin + fluxo de prova para deploy
+
+| # | Task | Prioridade | Prova exigida | Status |
+|---|---|---|---|---|
+| INT-ADMIN-SEB-1 | Integrar branch publicada do SEB à main com indicadores admin | P0 | diff revisado e conflitos resolvidos | feita |
+| INT-ADMIN-SEB-2 | Incorporar correções locais posteriores do fluxo SEB | P0 | diff revisado e testes focados | feita |
+| INT-ADMIN-SEB-3 | Validar código e telas desktop/mobile antes do deploy | P0 | `npm run check` 186/186; Playwright admin + entrevista 4/4; prints desktop/mobile conferidos | feita |
+| TEST-RESEND-1 | Testar remetente `onboarding@resend.dev` com o dono da conta | P0 | API Resend 200 para o destinatário autorizado; entrega na caixa não conferida | feita |
+| TEST-CERT-2 | Percorrer entrevista, emitir e imprimir certificado | P0 | Playwright 2/2 desktop/mobile, OpenAI real 1/1, PDF A4 e prints conferidos; teste local | feita |
+| FLOW-1 | Permitir iniciar e concluir prova no navegador comum | P0 | E2E desktop/mobile sem SEB e prints | em andamento |
+| FLOW-2 | Mostrar resultado e encaminhar entrevista após envio | P0 | E2E com conta nova e existente, IA real e prints | em andamento |
+| FLOW-3 | Publicar e conferir fluxo no domínio de produção | P0 | check, E2E, deployment READY e verificação HTTP | pendente |
+
 O trabalho aberto vem primeiro. Os IDs ligam cada item à sua frente e ao [backlog do MVP](../backlog.md). O plano de antifraude está em `C-antifraude-navegador.md` e a frente do certificado usa a branch `frente-d/certificado-verificavel`.
 
 Homologação indicada para INT3 e D18: [DataProof na Vercel](https://dataproof-ten.vercel.app/). Login acessível em HTTPS e trilhas protegidas por redirecionamento ao login. Entrevista com voz humana e emissão assinada ainda aguardam validação nesse ambiente.
@@ -14,6 +27,7 @@ A carga dos três bancos requer acesso ao Mongo autorizado. A validação físic
 | I1 | Desqualificar a tentativa ao trocar de aba durante a prova | P0 | Há cobertura automatizada da regra de integridade. | Em máquina real, trocar de aba durante a prova e confirmar que a tentativa termina e continua desclassificada ao voltar. Em tentativas separadas, conferir que recarregar ou abrir o seletor de arquivos permite continuar. | feita; troca de aba validada em máquina real pelo usuário |
 | D18 | Emitir credencial assinada apenas após aprovação, sem duplicar | P0 | Em teste, aprovação emite um certificado assinado e pedidos repetidos devolvem o mesmo registro. `npm run credential:keygen` gera a chave já amarrada à origem HTTPS. E2E `credential-issuance` cobre emissão única e bloqueio de nota reprovada em desktop e mobile. | Falta só o ambiente: cadastrar `CREDENTIAL_BASE_URL`, `CREDENTIAL_ISSUER_NAME` e `CREDENTIAL_SIGNING_KEY_JSON` na Vercel e repetir a emissão em HTTPS lendo o QR em outro navegador. | pronta no código; configuração de produção pendente |
 | D19 | Revogar com motivo e preservar histórico de chaves | P0 | A revogação local, o E2E administrativo, a verificação após rotação e a lista de status portátil (Bitstring Status List v1.0 em `/status/dataproof`) estão implementados. | No fluxo administrativo, revogar com motivo e conferir o histórico e o estado público. Após a rotação, verificar uma credencial ativa da chave anterior e outra da nova. Conferir em produção que revogar acende o bit na lista publicada. | feita; validação em produção depende das variáveis da Vercel (D18) |
+| P45c | Abrir a prova no SEB com passagem de sessão de uso único e manter a entrevista após o envio | P0 | Login dentro do SEB funcionou, mas a prova apresentou erro ao carregar. | Passagem, abertura direta, envio e entrada na entrevista passaram em 4 E2E desktop/mobile, com prints. Falta verificar microfone no SEB real e diagnosticar o erro do servidor visto na tentativa publicada. | feita localmente; validação no SEB real pendente |
 
 ## P1 · Próxima rodada de produto e testes
 
@@ -37,6 +51,7 @@ Começar pela entrevista com microfone físico e provedor real (INT3). A jornada
 
 | # | Tarefa | Prioridade | Prova exigida | Status |
 |---|---|---|---|---|
+| P45b | Manter instruções e retomada da tentativa no padrão visual do projeto | P0 | Prints desktop/mobile em tema claro/escuro e E2E de retorno à tentativa | feita; 6 E2E e 182 unitários verdes |
 | DOC1 | Consolidar a visão geral do produto e alinhar decisões centrais à implementação | P1 | README com escopo, fluxo, arquitetura, limites, decisões aprovadas e mapa documental; links e afirmações conferidos | feita; documentação revisada contra código e ADRs |
 | INT1 | Aplicar o visual da landing ao fluxo de entrada, trilhas, tentativa e prova | P0 | Playwright desktop e mobile com prints conferidos | feita na branch de integração |
 | INT2 | Abrir a entrevista Data Engineer após o envio final e usar o contrato A10 | P0 | Playwright desktop e mobile do envio final até o chat e a decisão com áudio sintético | feita na branch de integração |

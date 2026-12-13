@@ -1,3 +1,4 @@
+import { enterExam } from './seb-handoff';
 import { expect, test, type Page } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 import { CLEAN_COLUMNS, REVENUE_COLUMNS, runReference } from '../src/domain/data-engineer/reference';
@@ -65,7 +66,7 @@ test('jornada Data Engineer: cadastro, desafio e isolamento', async ({ page, bro
   await page.getByRole('link', { name: 'Abrir desafio' }).click();
   await expect(page.getByRole('heading', { name: 'Antes de começar a prova' })).toBeVisible();
   await shot(page, '05a-instrucoes-prova');
-  await page.getByRole('link', { name: 'Iniciar prova' }).click();
+  await enterExam(page, page.url());
   // Consentimento LGPD e modo prova (tela cheia) antes de ver o desafio.
   await expect(page.getByRole('region', { name: 'Consentimento' })).toBeVisible();
   await shot(page, '05b-consentimento');
@@ -223,7 +224,7 @@ test('jornada Data Engineer: cadastro, desafio e isolamento', async ({ page, bro
   await shot(page, '10-entrevista-apos-prova');
   await page.goto(`${attemptUrl}/desafio`);
   await expect(page.getByText('Prova enviada em')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Encerrar aplicativo de prova' })).toHaveAttribute('href', '/sair-prova');
+  await expect(page.getByRole('link', { name: 'Encerrar aplicativo de prova' })).toHaveCount(0);
   const aiCorrection = page.getByRole('region', { name: 'Correção da prova' });
   await expect(aiCorrection.getByText(/Prática:/)).toBeVisible();
   expect(await page.content()).not.toContain('qualityRubric');

@@ -5,6 +5,7 @@ import type { CandidateAnswer, PublicExam, PublicQuestion } from '@/domain/contr
 import type { FormState } from '@/app/action-state';
 import { saveCandidateAnswersAction, submitCandidateAnswersAction } from '@/app/exam-answer-actions';
 import { ExecutionEditor } from './ExecutionEditor';
+import { useExamCompletion } from './ExamMode';
 
 type SaveStatus = 'waiting' | 'saving' | 'saved' | 'error';
 
@@ -31,6 +32,7 @@ export function ExamAnswers({
   defenseHref?: string;
 }) {
   const router = useRouter();
+  const markExamComplete = useExamCompletion();
   const savedById = new Map(initialAnswers.map((answer) => [answer.questionId, answer]));
   const [answers, setAnswers] = useState(() => exam.questions.map((question) => initialAnswer(question, savedById.get(question.id))));
   const latestAnswers = useRef(answers);
@@ -41,8 +43,9 @@ export function ExamAnswers({
   const [submitState, submitAction, submitting] = useActionState(async (previous: FormState, form: FormData) => {
     const result = await submitCandidateAnswersAction(previous, form);
     if (result?.ok) {
+      markExamComplete?.();
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
-      if (defenseHref) router.replace(defenseHref);
+      router.replace(defenseHref ?? `/tentativas/${attemptId}/resultado`);
     }
     return result;
   }, undefined);

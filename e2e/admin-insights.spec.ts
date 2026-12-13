@@ -12,7 +12,7 @@ test('indicadores ficam no admin e não alteram a jornada do candidato', async (
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill('senha-de-teste-123');
   await page.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(page).toHaveURL(/\/trilhas$/);
+  await expect(page).toHaveURL(/\/trilhas$/, { timeout: 45_000 });
   await page.locator('[data-track="data-engineer"]').getByRole('button', { name: 'Iniciar tentativa' }).click();
   await expect(page).toHaveURL(/\/tentativas\/[a-f0-9]{24}$/);
   // Dados sintéticos apenas no banco E2E, para comprovar os agregados preenchidos.

@@ -45,6 +45,9 @@ export default async function Resultado({ params }: PageProps<'/tentativas/[id]/
       {defenseStatus === 'missing_material' ? <p>Faltam trechos da entrega para realizar a entrevista. A prova continua enviada e a decisão permanece pendente.</p>
         : defenseStatus === 'evaluated' ? <FinalizeDecision attemptId={id} />
         : <p>Esta tentativa aguarda a correção da prova e a avaliação da entrevista.</p>}
+      {own && attempt.state === 'submitted' && defenseStatus !== 'missing_material' && defenseStatus !== 'evaluated' && (
+        <p><Link className="btn" href={`/tentativas/${id}/defesa`}>Abrir entrevista com IA</Link></p>
+      )}
       {appeal?.kind === 'expired_defense' && (appeal.review ? <p role="status">Nova defesa autorizada. <Link href={`/tentativas/${id}/defesa`}>Responder novamente</Link>.</p>
         : <p role="status">Seu pedido está em revisão humana.</p>)}
       {reviewAvailable && <><p>As transcrições expiraram antes da avaliação. Uma pessoa pode autorizar nova defesa; o áudio anterior não foi guardado.</p>

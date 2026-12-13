@@ -38,6 +38,12 @@ describe('arquivo .seb do Plano B (alinhado à E4/E5)', () => {
     }
   });
 
+  it('habilita câmera e microfone WebRTC no SEB para macOS quando solicitado', () => {
+    const xml = buildSebConfig({ siteUrl: 'https://prova.dataproof.test', macMediaCapture: true });
+    expect(xml).toContain('<key>browserMediaCaptureCamera</key>\n  <true />');
+    expect(xml).toContain('<key>browserMediaCaptureMicrophone</key>\n  <true />');
+  });
+
   it('armazena apenas o hash SHA-256 da senha de saída e suporta rotação com examKeySalt', () => {
     const baseKey = calculateSebConfigKey({ siteUrl: 'https://prova.dataproof.test' });
     const withPasswordXml = buildSebConfig({

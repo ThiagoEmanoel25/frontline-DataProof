@@ -14,7 +14,7 @@ export default async function Tentativa({ params }: PageProps<'/tentativas/[id]'
   const session = await requireUser();
   const attempt = await getOwnAttempt(session, id).catch(e => { if (e instanceof NotFoundError) notFound(); throw e; });
   const s = await attemptSummary(attempt);
-  const canResumeDefense = attempt.userId.equals(session.userId) && attempt.trackId === 'data-engineer' && attempt.state === 'submitted';
+  const canResumeDefense = attempt.userId.equals(session.userId) && attempt.state === 'submitted';
 
   return (<><Header /><main className="attempt-page"><div className="attempt-shell">
     <Link className="attempt-back" href="/trilhas">← Voltar aos Paths</Link>

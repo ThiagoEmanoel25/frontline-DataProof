@@ -25,6 +25,8 @@ export type SebConfigOptions = {
   quitPasswordHash?: string;
   /** Salt criptográfico em Base64 (`examKeySalt`) para alinhar a Config Key a uma chave rotacionada. */
   examKeySaltBase64?: string;
+  /** Habilita captura WebRTC no SEB para macOS; altera a ConfigurationKey do arquivo. */
+  macMediaCapture?: boolean;
 };
 
 /** 27 executáveis de acesso remoto (E5 — `DataProofBlacklist.RemoteAccessExecutables`). */
@@ -198,6 +200,7 @@ function buildSebSettingsRecord({
   quitPassword,
   quitPasswordHash,
   examKeySaltBase64,
+  macMediaCapture,
 }: SebConfigOptions): Record<string, PlistValue> {
   const startUri = parseHttpUrl(siteUrl);
   const normalizedStartUrl = startUri.toString();
@@ -268,6 +271,11 @@ function buildSebSettingsRecord({
     URLFilterEnableContentFilter: false,
     URLFilterRules: filterRules,
   };
+
+  if (macMediaCapture) {
+    settings.browserMediaCaptureCamera = true;
+    settings.browserMediaCaptureMicrophone = true;
+  }
 
   if (quitPasswordHash?.trim()) {
     const trimmed = quitPasswordHash.trim();

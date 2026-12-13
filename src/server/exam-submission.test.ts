@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ObjectId } from 'mongodb';
 import type { AttemptDoc } from './db';
 import type { Session } from './session';
-import { submitCandidateAnswers } from './exam-submission';
+import { saveCandidateAnswers, submitCandidateAnswers } from './exam-submission';
 
 vi.mock('server-only', () => ({}));
 const mocked = vi.hoisted(() => ({ getOwnAttempt: vi.fn(), db: vi.fn(), PolicyError: class PolicyError extends Error {} }));
@@ -23,5 +23,15 @@ describe('envio de prova após desclassificação I1', () => {
     mocked.getOwnAttempt.mockResolvedValue(disqualifiedAttempt);
 
     await expect(submitCandidateAnswers(session, attemptId.toHexString(), [])).rejects.toBeInstanceOf(mocked.PolicyError);
+  });
+});
+
+describe('consentimento da prova', () => {
+  it('recusa salvamento e envio direto sem o aceite, mesmo para o titular', async () => {
+    mocked.getOwnAttempt.mockResolvedValue({ ...disqualifiedAttempt, state: 'in_progress', active: true, consent: undefined });
+    const id = attemptId.toHexString();
+
+    await expect(saveCandidateAnswers(session, id, [])).rejects.toThrow('Aceite o termo antes de responder à prova.');
+    await expect(submitCandidateAnswers(session, id, [])).rejects.toThrow('Aceite o termo antes de responder à prova.');
   });
 });

@@ -1,3 +1,4 @@
+import { enterExam } from './seb-handoff';
 import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
@@ -23,7 +24,7 @@ for (const profile of profiles) {
     await page.getByRole('link', { name: 'Abrir desafio' }).click();
     await expect(page.getByRole('heading', { name: 'Antes de começar a prova' })).toBeVisible();
     await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-${profile.id}-instrucoes.png`, fullPage: true });
-    await page.getByRole('link', { name: 'Iniciar prova' }).click();
+    await enterExam(page, page.url());
     await expect(page.getByRole('region', { name: 'Consentimento' })).toBeVisible();
     await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-${profile.id}-consentimento.png`, fullPage: true });
     await page.getByLabel(/Li e aceito/).check();

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Header } from '@/components/Header';
 import { TRACKS } from '@/domain/tracks';
 import { getAdminInsights } from '@/server/admin-insights';
+import './indicadores.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,10 +44,15 @@ export default async function IndicadoresAdmin() {
         <h2>Resultados por candidato</h2>
         <p className="muted">Acerto: alternativa correta ou pelo menos 80% do critério prático. Erro: alternativa incorreta ou menos de 50% do critério. Resultados intermediários não entram nessas duas colunas.</p>
         <p className="muted">Exibindo {data.displayedCandidates} de {data.totalCandidates} candidatos no período e amostra analisados. Cada candidato aparece uma vez por trilha; os resultados somam suas tentativas corrigidas.</p>
-        {data.candidates.length ? <div style={{ overflowX: 'auto' }}><table><thead><tr><th>Candidato</th><th>Trilha</th><th>Acertos</th><th>Erros</th><th>Maior acerto</th><th>Maior dificuldade</th><th>Itens avaliados</th></tr></thead>
+        {data.candidates.length ? <div className="admin-candidates-scroll"><table className="admin-candidates"><thead><tr><th>Candidato</th><th>Trilha</th><th>Acertos</th><th>Erros</th><th>Maior acerto</th><th>Maior dificuldade</th><th>Itens avaliados</th></tr></thead>
           <tbody>{data.candidates.map((row, index) => <tr key={`${row.userId}-${row.trackId}-${index}`}>
-            <td>{row.name}<br /><span className="muted small">{row.email}</span></td><td>{trackName(row.trackId)}</td>
-            <td>{row.successes}</td><td>{row.errors}</td><td>{row.majorSuccess}</td><td>{row.majorError}</td><td>{row.assessed}</td>
+            <td data-label="Candidato"><span>{row.name}<br /><span className="muted small">{row.email}</span></span></td>
+            <td data-label="Trilha"><span>{trackName(row.trackId)}</span></td>
+            <td data-label="Acertos"><span>{row.successes}</span></td>
+            <td data-label="Erros"><span>{row.errors}</span></td>
+            <td data-label="Maior acerto"><span>{row.majorSuccess}</span></td>
+            <td data-label="Maior dificuldade"><span>{row.majorError}</span></td>
+            <td data-label="Itens avaliados"><span>{row.assessed}</span></td>
           </tr>)}</tbody></table></div> : <p>Nenhuma correção concluída na amostra.</p>}
       </section>
     </main>

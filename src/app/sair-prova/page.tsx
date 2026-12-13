@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { headers } from 'next/headers';
 import { Header } from '@/components/Header';
 import { EXAM_QUIT_PATH, isExamBrowserUserAgent } from '@/domain/exam-browser';
+import './sair-prova.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,24 +19,25 @@ export default async function SairProva() {
   return (
     <>
       <Header />
-      <main>
+      <main className="exam-exit-page">
+        <p className="exam-exit-kicker">Ambiente de prova</p>
         <h1>Encerrar sessão de prova</h1>
-        <section className="card" aria-label="Encerramento do aplicativo de prova">
+        <section className="card exam-exit-card" aria-label="Encerramento do aplicativo de prova">
           <h3>
             {insideExamBrowser
-              ? 'Confirme o encerramento do DataProof Exam'
+              ? 'Saída do ambiente de prova'
               : 'Sessão de prova finalizada'}
           </h3>
           <p className="small muted">
             {insideExamBrowser
-              ? 'Clique em Fechar DataProof Exam abaixo e confirme na caixa de diálogo do aplicativo para sair do modo kiosk e restaurar sua área de trabalho.'
-              : 'No DataProof Exam (ou Safe Exam Browser do Plano B), esta rota aciona automaticamente o encerramento seguro do modo kiosk. No navegador comum, você pode voltar normalmente às suas trilhas.'}
+              ? 'Se estiver no DataProof Exam, use o botão abaixo e confirme a saída. No Safe Exam Browser, use o comando de sair do próprio aplicativo.'
+              : 'Você está no navegador comum. Pode voltar às suas trilhas.'}
           </p>
-          <div className="row" style={{ marginTop: 12 }}>
-            {/* Link HTTP nativo (<a>) sem roteamento RSC para acionar OnBeforeBrowse -> IsQuitUrl no CefSharp. */}
-            <a className="btn" href={EXAM_QUIT_PATH}>
-              Fechar DataProof Exam
-            </a>
+          <div className="row exam-exit-actions">
+            {insideExamBrowser && (
+              /* Link HTTP nativo para acionar OnBeforeBrowse no DataProof Exam. */
+              <a className="btn" href={EXAM_QUIT_PATH}>Fechar DataProof Exam</a>
+            )}
             <Link className="btn ghost" href="/trilhas">
               Voltar às trilhas
             </Link>

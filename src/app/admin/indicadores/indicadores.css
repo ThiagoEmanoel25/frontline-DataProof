@@ -1,0 +1,13 @@
+.admin-candidates-scroll{overflow-x:auto}
+.admin-candidates td{overflow-wrap:anywhere}
+
+@media(max-width:700px){
+  .admin-candidates thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .admin-candidates tbody,.admin-candidates tr{display:block}
+  .admin-candidates tr{margin:0 0 14px;border:1px solid var(--line);border-radius:var(--radius);padding:8px}
+  .admin-candidates tr:last-child{margin-bottom:0}
+  .admin-candidates td{display:grid;grid-template-columns:minmax(0,35%) minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line)}
+  .admin-candidates td:last-child{border-bottom:0}
+  .admin-candidates td::before{content:attr(data-label);font-weight:600}
+  .admin-candidates td>span{min-width:0}
+}

@@ -2,6 +2,7 @@ import 'server-only';
 import { ZodError } from 'zod';
 import { transition } from '@/domain/attempt';
 import { InvalidCandidateAnswersError, validateCandidateAnswers } from '@/domain/candidate-answers';
+import { hasConsent } from '@/domain/integrity';
 import type { CandidateAnswers } from '@/domain/contracts';
 import { col, db } from './db';
 import { ensureAttemptExam } from './data-engineer-exam';
@@ -12,6 +13,7 @@ async function getEditableAttempt(session: Session, attemptId: string) {
   let attempt = await getOwnAttempt(session, attemptId);
   if (!attempt.userId.equals(session.userId)) throw new PolicyError('Só o candidato pode editar as próprias respostas.');
   if (attempt.state !== 'in_progress') throw new PolicyError('Esta prova já foi enviada ou foi encerrada.');
+  if (!hasConsent(attempt.consent)) throw new PolicyError('Aceite o termo antes de responder à prova.');
 
   if (!attempt.privateExam) {
     await ensureAttemptExam(attempt);

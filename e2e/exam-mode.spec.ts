@@ -1,3 +1,4 @@
+import { enterExam } from './seb-handoff';
 import { expect, test, type Page } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
@@ -21,7 +22,7 @@ test('modo prova: consentimento, tela cheia, colar e sessão única', async ({ p
   await expect(page).toHaveURL(/\/tentativas\/[a-f0-9]{24}$/);
   const desafio = `${new URL(page.url()).pathname}/desafio`;
   const eventsUrl = `${new URL(page.url()).pathname}/eventos`;
-  await page.goto(desafio);
+  await enterExam(page, desafio);
 
   // 1. Sem consentimento: nada de prova nem conteúdo.
   await expect(page.getByRole('region', { name: 'Consentimento' })).toBeVisible();
@@ -71,7 +72,7 @@ test('I1: recarga retoma a sessão; troca real de aba desclassifica no servidor'
   const attemptUrl = new URL(page.url()).pathname;
   const challengeUrl = `${attemptUrl}/desafio`;
   const eventsUrl = `${attemptUrl}/eventos`;
-  await page.goto(challengeUrl);
+  await enterExam(page, challengeUrl);
   await page.getByLabel(/Li e aceito/).check();
   await page.getByRole('button', { name: 'Aceitar e continuar' }).click();
   await page.getByRole('button', { name: 'Iniciar prova (tela cheia)' }).click();
@@ -123,7 +124,7 @@ test('sair da tela cheia desclassifica e não permite retomar', async ({ page })
   const attemptUrl = new URL(page.url()).pathname;
   const challengeUrl = `${attemptUrl}/desafio`;
   const eventsUrl = `${attemptUrl}/eventos`;
-  await page.goto(challengeUrl);
+  await enterExam(page, challengeUrl);
   await page.getByLabel(/Li e aceito/).check();
   await page.getByRole('button', { name: 'Aceitar e continuar' }).click();
   await page.getByRole('button', { name: 'Iniciar prova (tela cheia)' }).click();

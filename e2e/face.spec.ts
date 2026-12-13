@@ -1,3 +1,4 @@
+import { enterExam } from './seb-handoff';
 import { expect, test, type Page } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
@@ -14,7 +15,7 @@ test('câmera sem rosto gera alerta, foto e aparece nos painéis', async ({ page
   await expect(page).toHaveURL(/\/tentativas\/[a-f0-9]{24}$/);
   const path = new URL(page.url()).pathname;
   const attemptId = path.split('/').pop()!;
-  await page.goto(`${path}/desafio`);
+  await enterExam(page, path);
   await page.getByLabel(/Li e aceito/).check();
   await page.getByRole('button', { name: 'Aceitar e continuar' }).click();
   await page.getByRole('button', { name: 'Iniciar prova (tela cheia)' }).click();

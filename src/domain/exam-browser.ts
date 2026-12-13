@@ -46,10 +46,13 @@ export function dataproofLaunchUrl(attemptId: string): string {
  * Gera o link `sebs://` (HTTPS) ou `seb://` (HTTP) para abrir o Safe Exam Browser oficial
  * já apontando para `/dataproof.seb` (Plano B).
  */
-export function sebLaunchUrl(siteOrigin: string): string {
+export function sebLaunchUrl(siteOrigin: string, attemptId?: string): string {
   const site = parseSafeHttpOrigin(siteOrigin);
   const scheme = site.protocol === 'https:' ? 'sebs' : 'seb';
-  return `${scheme}://${site.host}${SEB_CONFIG_PATH}`;
+  if (attemptId !== undefined && !/^[a-f0-9]{24}$/i.test(attemptId)) {
+    throw new Error(`Identificador de tentativa inválido para SEB: '${attemptId}'.`);
+  }
+  return `${scheme}://${site.host}${SEB_CONFIG_PATH}${attemptId ? `?attemptId=${attemptId}` : ''}`;
 }
 
 /**

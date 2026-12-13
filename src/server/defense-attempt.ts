@@ -7,7 +7,6 @@ import type { Session } from './session';
 export async function getOwnDefenseAttempt(session: Session, attemptId: string) {
   const attempt = await getOwnAttempt(session, attemptId);
   if (!attempt.userId.equals(session.userId)) throw new PolicyError('Só o aluno responde à própria defesa.');
-  if (attempt.trackId !== 'data-engineer') throw new PolicyError('Defesa indisponível nesta trilha.');
   if (attempt.state !== 'submitted' || !attempt.submittedAt) throw new PolicyError('Envie a prova final antes de iniciar a entrevista.');
   return attempt;
 }

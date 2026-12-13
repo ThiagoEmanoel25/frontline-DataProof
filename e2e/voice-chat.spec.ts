@@ -1,3 +1,4 @@
+import { enterExam } from './seb-handoff';
 import { expect, test, type Page } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 import { MongoClient, ObjectId, type Db } from 'mongodb';
@@ -24,6 +25,18 @@ async function verifyCertificate(page: Page, database: Db, base: string, attempt
   await openCertificate.click();
   await expect(page.getByTestId('credential-status')).toHaveText('Credencial válida');
   expect(await database.collection('credentials').countDocuments({ attemptId })).toBe(1);
+  await page.evaluate(() => { window.print = () => document.documentElement.setAttribute('data-print-called', 'true'); });
+  await page.getByRole('button', { name: 'Imprimir ou salvar em PDF' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-print-called', 'true');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('button', { name: 'Imprimir ou salvar em PDF' })).toBeHidden();
+  await expect(page.getByTestId('credential-status')).toHaveText('Credencial válida');
+  await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible();
+  await shot(page, 'certificado-impressao');
+  if (test.info().project.name === 'desktop-voz') {
+    await page.pdf({ path: test.info().outputPath('certificado.pdf'), format: 'A4', preferCSSPageSize: true, printBackground: true });
+  }
+  await page.emulateMedia({ media: 'screen' });
 }
 
 async function verifyFailingAttempt(page: Page, database: Db, attempt: AttemptDoc, correction: AiCorrectionDoc) {
@@ -68,7 +81,7 @@ test('percorre da prova e entrevista até decisão e certificado assinado', asyn
     const base = `/tentativas/${attemptId}`;
     await page.goto(`${base}/defesa`);
     await expect(page.getByText('Envie a prova final antes de iniciar a entrevista.')).toBeVisible();
-    await page.goto(`${base}/desafio`);
+    await enterExam(page, base);
     await page.getByLabel(/Li e aceito/).check();
     await page.getByRole('button', { name: 'Aceitar e continuar' }).click();
     await page.getByRole('button', { name: 'Iniciar prova (tela cheia)' }).click();

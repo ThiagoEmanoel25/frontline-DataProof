@@ -19,6 +19,8 @@ import { RETENTION_DAYS, type IntegrityEventType } from '@/domain/integrity';
 
 export type Role = 'student' | 'admin';
 export type UserDoc = { _id: ObjectId; email: string; name: string; passwordHash: string; role: Role; createdAt: Date };
+/** Bilhete de uso único para levar a sessão do site ao SEB sem expor o cookie. */
+export type SebHandoffDoc = { _id: string; attemptId: ObjectId; userId: ObjectId; expiresAt: Date };
 /** `consent`: aceite LGPD versionado; `examSession`: sessão de prova atual (só uma por vez). */
 export type AttemptDoc = {
   _id: ObjectId;
@@ -124,6 +126,7 @@ export async function closeDb() {
 
 export const col = {
   users: (d: Db) => d.collection<UserDoc>('users'),
+  sebHandoffs: (d: Db) => d.collection<SebHandoffDoc>('sebHandoffs'),
   attempts: (d: Db) => d.collection<AttemptDoc>('attempts'),
   submissions: (d: Db) => d.collection<SubmissionDoc>('submissions'),
   decisions: (d: Db) => d.collection<DecisionDoc>('decisions'),
@@ -142,6 +145,7 @@ let indexed: Promise<void> | null = null;
 function ensureIndexes(d: Db) {
   indexed ??= (async () => {
     await col.users(d).createIndex({ email: 1 }, { unique: true });
+    await col.sebHandoffs(d).createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
     await col.attempts(d).createIndex({ userId: 1, createdAt: -1 });
     await col.attempts(d).createIndex({ createdAt: -1 });
     // Uma tentativa ativa por aluno e trilha; o aluno pode abrir outra depois de concluir.

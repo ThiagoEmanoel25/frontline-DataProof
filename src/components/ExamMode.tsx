@@ -1,11 +1,14 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { EVENT_LABELS, type ClientEvent, type IntegrityEventType } from '@/domain/integrity';
 import { useFaceAlerts } from './exam/useFaceAlerts';
 import { useMicAlerts } from './exam/useMicAlerts';
 
 type Phase = 'idle' | 'running' | 'paused' | 'blocked' | 'disqualified';
 type Summary = { index: number; events: { type: IntegrityEventType; at: string }[] };
+
+const ExamCompletionContext = createContext<(() => void) | null>(null);
+export const useExamCompletion = () => useContext(ExamCompletionContext);
 
 /**
  * Modo prova no navegador: tela cheia obrigatória, desclassificação ao sair e sessão única.
@@ -17,6 +20,7 @@ export function ExamMode({ attemptId, children }: { attemptId: string; children:
   const [error, setError] = useState('');
   const queue = useRef<ClientEvent[]>([]);
   const sessionId = useRef('');
+  const submitted = useRef(false);
   // Abrir o seletor de arquivos do sistema tira o foco da janela (e, em alguns celulares, sai da tela cheia).
   // Enquanto ele está aberto, esses sinais são ignorados; zera quando a janela recupera o foco.
   const picking = useRef(false);
@@ -140,7 +144,7 @@ export function ExamMode({ attemptId, children }: { attemptId: string; children:
     let disqualificationStarted = false;
     let tabSwitchTimer = 0;
     const disqualify = (reason: 'trocou_aba' | 'saiu_tela_cheia' = 'trocou_aba') => {
-      if (!hiddenAt || pageLeaving || picking.current || disqualificationStarted) return;
+      if (!hiddenAt || pageLeaving || submitted.current || picking.current || disqualificationStarted) return;
       disqualificationStarted = true;
       const durationMs = Date.now() - hiddenAt;
       setPhase('disqualified');
@@ -267,7 +271,7 @@ export function ExamMode({ attemptId, children }: { attemptId: string; children:
           <p className="small muted">O seletor de arquivos suspendeu a tela cheia. Feche-o para continuar.</p>
           <button onClick={() => document.documentElement.requestFullscreen().then(() => setPhase('running')).catch(() => {})}>Continuar em tela cheia</button>
         </section>
-      ) : children}
+      ) : <ExamCompletionContext.Provider value={() => { submitted.current = true; }}>{children}</ExamCompletionContext.Provider>}
     </div>
   );
 }

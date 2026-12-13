@@ -18,7 +18,7 @@ function latestDefenseSubmission(database: Db, attempt: AttemptDoc) {
 }
 
 export async function getDefenseReadiness(attempt: AttemptDoc) {
-  if (!canDecideAttempt(attempt.state, attempt.submittedAt) || attempt.trackId !== 'data-engineer') return 'pending';
+  if (!canDecideAttempt(attempt.state, attempt.submittedAt)) return 'pending';
   const submission = await latestDefenseSubmission(await db(), attempt);
   if (submission?.defenseEvaluation) return 'evaluated';
   if (submission?.interviewQuestions || submission?.excerpts?.length) return 'pending';
