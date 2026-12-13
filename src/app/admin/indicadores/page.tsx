@@ -26,8 +26,8 @@ export default async function IndicadoresAdmin() {
         <h2>Trilhas iniciadas</h2>
         {data.popularity.map((row) => <div key={row.trackId}>
           <p><b>{trackName(row.trackId)}</b>: {row.candidates} candidatos únicos · {row.attempts} tentativas</p>
-          <div aria-hidden="true" style={{ height: 12, background: '#e5e7eb', borderRadius: 6 }}>
-            <div style={{ width: `${row.candidates / largest * 100}%`, height: '100%', background: '#2454d3', borderRadius: 6 }} />
+          <div aria-hidden="true" style={{ height: 12, background: '#e7ded5', borderRadius: 6 }}>
+            <div style={{ width: `${row.candidates / largest * 100}%`, height: '100%', background: '#c24a2c', borderRadius: 6 }} />
           </div>
         </div>)}
       </section>

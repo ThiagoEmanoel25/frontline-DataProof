@@ -38,7 +38,7 @@ export function ProductWindow() {
   const simActive = Boolean(report.simulation && simulatedByTab[report.id]);
   const activeView = simActive && report.simulation ? report.simulation : report;
   const isAlert = simActive && report.simulation?.findingTone === 'bad';
-  const strokeColor = isAlert ? '#ff7a7a' : '#6ee7c8';
+  const strokeColor = isAlert ? '#ff8a78' : '#e2603c';
   const { line, area } = buildSparkPaths(activeView.points);
 
   const toggleSimulation = () => {
