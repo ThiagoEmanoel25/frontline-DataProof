@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
-test('instruções conservam visual claro no sistema escuro', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+for (const colorScheme of ['light', 'dark'] as const) test(`instruções seguem o visual Mint Noir com sistema ${colorScheme}`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme });
   await page.goto('/cadastro');
   await page.getByLabel('Nome').fill('Candidato Visual');
   await page.getByLabel('E-mail').fill(`visual-${randomBytes(4).toString('hex')}@example.test`);
@@ -11,7 +11,7 @@ test('instruções conservam visual claro no sistema escuro', async ({ page }) =
   await page.locator('[data-track="ai-engineer"]').getByRole('button', { name: 'Iniciar tentativa' }).click();
   await page.getByRole('link', { name: 'Abrir desafio' }).click();
   await expect(page.getByRole('heading', { name: 'Antes de começar a prova' })).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 247, 249)');
-  await expect(page.getByRole('region', { name: 'Regras da prova' })).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-instrucoes-tema-claro.png`, fullPage: true });
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(7, 9, 10)');
+  await expect(page.getByRole('link', { name: 'Abrir no DataProof Exam' })).toHaveCSS('background-color', 'rgb(110, 231, 200)');
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-instrucoes-mint-noir-${colorScheme}.png`, fullPage: true });
 });

@@ -18,6 +18,7 @@ import { env } from '@/server/env';
 import { NotFoundError, getOwnAttempt } from '@/server/learning';
 import { publicOrigin } from '@/server/public-url';
 import { requireUser } from '@/server/session';
+import './instrucoes.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,21 +52,21 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
   return (
     <>
       <Header />
-      <main>
-        <p className="small">
+      <main className="instructions-page"><div className="instructions-shell">
+        <p className="instructions-back">
           <Link href={`/tentativas/${id}`}>← Voltar à trilha</Link>
         </p>
-        <div className="spread">
+        <div className="instructions-intro">
           <div>
             <h1>Antes de começar a prova</h1>
-            <p className="muted small">
+            <p className="instructions-summary">
               Perfil: <b>{track.title}</b> · Trilha versão {track.version}
             </p>
           </div>
-          <span className="tag">{STATE_LABEL[attempt.state]}</span>
+          <span className="instructions-status">{STATE_LABEL[attempt.state]}</span>
         </div>
 
-        <section className="card" aria-label="Regras da prova">
+        <section className="card instructions-rules" aria-label="Regras da prova">
           <h3>Regras obrigatórias</h3>
           <ul className="small">
             {RULES.map(rule => (
@@ -102,7 +103,7 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
           </section>
         ) : (
           <>
-            <section className="card" aria-label="Abrir no DataProof Exam">
+            <section className="card instructions-primary" aria-label="Abrir no DataProof Exam">
               <div className="spread">
                 <h3>1. Abrir no DataProof Exam (recomendado)</h3>
                 <span className="tag ok">Windows x64</span>
@@ -110,7 +111,7 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
               <p className="small muted">
                 O aplicativo oficial <b>DataProof Exam</b> trava a estação de trabalho em modo kiosk isolado, valida programas proibidos no início e abre diretamente o desafio desta tentativa.
               </p>
-              <div className="row" style={{ margin: '12px 0' }}>
+              <div className="row">
                 <a className="btn" href={launchUrl}>
                   Abrir no DataProof Exam
                 </a>
@@ -151,7 +152,7 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
               </ol>
             </section>
 
-            <section className="card" aria-label="Plano B com Safe Exam Browser oficial">
+            <section className="card instructions-fallback" aria-label="Plano B com Safe Exam Browser oficial">
               <div className="spread">
                 <h3>2. Contingência (Plano B) — Safe Exam Browser oficial</h3>
                 <span className="tag warn">Fallback compatível</span>
@@ -161,7 +162,7 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
                 <b>Safe Exam Browser oficial</b> com o arquivo de configuração da DataProof (mesma política de segurança, saída limpa em <code>{EXAM_QUIT_PATH}</code> e lista de {PROHIBITED_EXECUTABLE_NAMES.length} processos proibidos).
               </p>
               <p className="small muted">Ao entrar com a conta que iniciou esta tentativa, o SEB volta a estas instruções para você continuar.</p>
-              <div className="row" style={{ marginTop: 10 }}>
+              <div className="row">
                 <a className="btn ghost" href={planBLaunchUrl}>
                   Abrir no Safe Exam Browser (Plano B)
                 </a>
@@ -175,7 +176,7 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
             </section>
           </>
         )}
-      </main>
+      </div></main>
     </>
   );
 }
