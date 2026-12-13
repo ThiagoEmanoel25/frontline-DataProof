@@ -2,22 +2,22 @@
    A landing tem escopo próprio em .dp-landing e não depende destas regras. */
 
 :root {
-  --bg: #07090a;
-  --surface: #0e1213;
-  --raised: #141b1c;
+  --bg: #0d0b0a;
+  --surface: #151211;
+  --raised: #1d1816;
   --card: var(--surface);
-  --text: #edf1f0;
-  --muted: #9aa6a3;
+  --text: #f2eae0;
+  --muted: #a99c8e;
   --line: rgba(255, 255, 255, 0.08);
   --line-2: rgba(255, 255, 255, 0.14);
-  --brand: #6ee7c8;
-  --brand-ink: #062019;
-  --brand-soft: rgba(110, 231, 200, 0.1);
-  --brand-line: rgba(110, 231, 200, 0.32);
-  --ok: #6ee7c8;
-  --warn: #f5b867;
-  --bad: #ff7a7a;
-  --info: #7cc4f5;
+  --brand: #e2603c;
+  --brand-ink: #1c0906;
+  --brand-soft: rgba(226, 96, 60, 0.1);
+  --brand-line: rgba(226, 96, 60, 0.32);
+  --ok: #e2603c;
+  --warn: #e3b65c;
+  --bad: #ff8a78;
+  --info: #a9bfa6;
   --r-panel: 16px;
   --r-ctl: 10px;
   --radius: var(--r-panel);
@@ -45,7 +45,7 @@ body {
   min-height: 100svh;
   font: 15px/1.55 var(--sans);
   background:
-    radial-gradient(1200px 420px at 50% -260px, rgba(110, 231, 200, 0.07), transparent 70%),
+    radial-gradient(1200px 420px at 50% -260px, rgba(226, 96, 60, 0.07), transparent 70%),
     var(--bg);
   background-attachment: fixed;
   color: var(--text);
@@ -54,7 +54,7 @@ body {
 }
 
 ::selection {
-  background: rgba(110, 231, 200, 0.28);
+  background: rgba(226, 96, 60, 0.28);
   color: var(--text);
 }
 
@@ -95,7 +95,7 @@ header.top {
   gap: 8px 16px;
   padding: 12px max(20px, calc((100vw - var(--wrap)) / 2));
   border-bottom: 1px solid var(--line);
-  background: rgba(7, 9, 10, 0.78);
+  background: rgba(13, 11, 10, 0.78);
   backdrop-filter: saturate(140%) blur(14px);
   -webkit-backdrop-filter: saturate(140%) blur(14px);
 }
@@ -239,7 +239,7 @@ pre {
   margin: 0 0 12px;
   padding: 12px 14px;
   border-radius: var(--r-ctl);
-  background: #0a0e0f;
+  background: #100d0b;
   border: 1px solid var(--line);
   overflow: auto;
   line-height: 1.5;
@@ -322,8 +322,8 @@ button,
 
 button:hover:not(:disabled),
 .btn:hover {
-  background: #8af0d6;
-  border-color: #8af0d6;
+  background: #ec7a56;
+  border-color: #ec7a56;
   box-shadow: 0 0 0 4px var(--brand-soft);
 }
 
@@ -353,7 +353,7 @@ button[aria-pressed='true'] {
 }
 
 button[aria-pressed='true']:hover:not(:disabled) {
-  background: rgba(110, 231, 200, 0.16);
+  background: rgba(226, 96, 60, 0.16);
   border-color: var(--brand);
   box-shadow: none;
 }
@@ -398,7 +398,7 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-  color: rgba(154, 166, 163, 0.7);
+  color: rgba(169, 156, 142, 0.7);
 }
 
 input:hover,
@@ -539,14 +539,14 @@ fieldset label:has(input:checked) {
 
 .tag.ok {
   color: var(--ok);
-  border-color: rgba(110, 231, 200, 0.3);
+  border-color: rgba(226, 96, 60, 0.3);
   background: var(--brand-soft);
 }
 
 .tag.bad {
   color: var(--bad);
   border-color: rgba(255, 122, 122, 0.32);
-  background: rgba(255, 122, 122, 0.08);
+  background: rgba(255, 138, 120, 0.08);
 }
 
 .tag.warn {
@@ -584,9 +584,9 @@ fieldset label:has(input:checked) {
 
 p.error {
   padding: 10px 14px;
-  border: 1px solid rgba(255, 122, 122, 0.28);
+  border: 1px solid rgba(255, 138, 120, 0.28);
   border-radius: var(--r-ctl);
-  background: rgba(255, 122, 122, 0.07);
+  background: rgba(255, 138, 120, 0.07);
 }
 
 [role='status'] {
@@ -695,7 +695,7 @@ ul.plain li:last-child {
   border: 1px solid var(--line-2);
   border-radius: var(--r-ctl);
   overflow: hidden;
-  background: #0a0e0f;
+  background: #100d0b;
 }
 
 .execution-results,
@@ -705,7 +705,7 @@ ul.plain li:last-child {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-ctl);
-  background: #0a0e0f;
+  background: #100d0b;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -722,7 +722,7 @@ ul.plain li:last-child {
 
 .execution-error {
   color: var(--bad);
-  border-color: rgba(255, 122, 122, 0.28);
+  border-color: rgba(255, 138, 120, 0.28);
 }
 
 /* ---------- Credencial ---------- */
@@ -844,111 +844,111 @@ ul.plain li:last-child {
 .exam-resources>summary{cursor:pointer;font-weight:600;padding:12px 0}
 @media(max-width:600px){.code-editor{height:220px}.execution-toolbar{align-items:stretch}.execution-toolbar button{flex:1}.exam-question-nav button{flex:1 1 100%}}
 
-/* A rota do desafio acompanha o visual Mint Noir da página inicial em todas as etapas. */
-body:has(.challenge-page){--bg:#07090a;--card:#0e1213;--text:#edf1f0;--muted:#a4b6b0;--line:#26342f;--brand:#6ee7c8;--brand-ink:#07110e;--ok:#6ee7c8;--bad:#ff9c94;--warn:#f5b867;color-scheme:dark;font-family:var(--font-geist),system-ui,sans-serif}
-body:has(.challenge-page) header.top{background:#0e1213;border-color:#26342f}
-body:has(.challenge-page) header.top nav a{color:#b7d8cb}
+/* A rota do desafio acompanha o visual Selo Noir da página inicial em todas as etapas. */
+body:has(.challenge-page){--bg:#0d0b0a;--card:#151211;--text:#f2eae0;--muted:#a99c8e;--line:#2e2723;--brand:#e2603c;--brand-ink:#1c0906;--ok:#e2603c;--bad:#ff9c8a;--warn:#e3b65c;color-scheme:dark;font-family:var(--font-geist),system-ui,sans-serif}
+body:has(.challenge-page) header.top{background:#151211;border-color:#2e2723}
+body:has(.challenge-page) header.top nav a{color:#c9b8a8}
 .challenge-page{max-width:1000px;padding:32px 32px 80px}
-.challenge-hero{padding:0 0 30px;border-bottom:1px solid #26342f}
+.challenge-hero{padding:0 0 30px;border-bottom:1px solid #2e2723}
 .challenge-hero>p:first-child{margin:0 0 46px}
-.challenge-hero>p:first-child a{color:#b7d8cb;text-decoration:none}
+.challenge-hero>p:first-child a{color:#c9b8a8;text-decoration:none}
 .challenge-page h1{max-width:850px;margin:0 0 18px;font-size:clamp(36px,5vw,62px);line-height:1.07;letter-spacing:-.055em;font-weight:560}
 .challenge-description{max-width:760px;margin:0;font-size:17px;line-height:1.7}
-.challenge-description a{color:#6ee7c8}
-.challenge-guidance{max-width:850px;margin:24px 0 36px;padding:16px 20px;border:1px solid #315044;border-left:3px solid #6ee7c8;background:#101b17;color:#bed1c7;line-height:1.65}
-.challenge-guidance>summary,.challenge-disclosure>summary{cursor:pointer;font-weight:600;color:#6ee7c8}
+.challenge-description a{color:#e2603c}
+.challenge-guidance{max-width:850px;margin:24px 0 36px;padding:16px 20px;border:1px solid #43322a;border-left:3px solid #e2603c;background:#1c1411;color:#cdbcae;line-height:1.65}
+.challenge-guidance>summary,.challenge-disclosure>summary{cursor:pointer;font-weight:600;color:#e2603c}
 .challenge-guidance>p{margin:16px 0 0}
-.challenge-disclosure{margin:20px 0;padding:16px 0;border-top:1px solid #26342f;border-bottom:1px solid #26342f}
-.challenge-disclosure>ul{padding-left:22px;margin:14px 0 0;color:#b7c8c0;line-height:1.65}
-.challenge-page .card{background:#0e1213;border-color:#26342f;border-radius:12px;padding:24px;margin:18px 0}
+.challenge-disclosure{margin:20px 0;padding:16px 0;border-top:1px solid #2e2723;border-bottom:1px solid #2e2723}
+.challenge-disclosure>ul{padding-left:22px;margin:14px 0 0;color:#c4b5a6;line-height:1.65}
+.challenge-page .card{background:#151211;border-color:#2e2723;border-radius:12px;padding:24px;margin:18px 0}
 .challenge-page .card h2,.challenge-page .card h3{margin-top:0;letter-spacing:-.025em}
 .challenge-page .card h2{font-size:24px}
 .challenge-page .card h3{font-size:21px}
 .challenge-page .card li{margin-block:7px}
-.challenge-page .card button,.challenge-page .card .btn{border-color:#6ee7c8;background:#6ee7c8;color:#07110e}
-.challenge-page .card button.ghost{background:transparent;color:#6ee7c8}
-.challenge-page .card button:focus-visible,.challenge-page .card a:focus-visible,.challenge-page .card input:focus-visible,.challenge-page .card textarea:focus-visible,.challenge-page .exam-resources summary:focus-visible{outline:2px solid #6ee7c8;outline-offset:3px}
-.challenge-page .card input,.challenge-page .card textarea{background:#101819;border-color:#35443f;color:#edf1f0}
+.challenge-page .card button,.challenge-page .card .btn{border-color:#e2603c;background:#e2603c;color:#1c0906}
+.challenge-page .card button.ghost{background:transparent;color:#e2603c}
+.challenge-page .card button:focus-visible,.challenge-page .card a:focus-visible,.challenge-page .card input:focus-visible,.challenge-page .card textarea:focus-visible,.challenge-page .exam-resources summary:focus-visible{outline:2px solid #e2603c;outline-offset:3px}
+.challenge-page .card input,.challenge-page .card textarea{background:#191411;border-color:#40342d;color:#f2eae0}
 .challenge-page .answer-options label{padding:9px 8px;border-radius:6px}
-.challenge-page .answer-options label:has(input:checked){background:#13231d}
-.challenge-page input[type=radio],.challenge-page input[type=checkbox]{accent-color:#6ee7c8}
-.challenge-page .exam-progress{color:#6ee7c8;font:600 13px var(--font-geist-mono),monospace}
-.challenge-page .exam-progress progress{width:100%;height:4px;accent-color:#6ee7c8}
-.challenge-page .exam-question-nav{border-top:1px solid #26342f;padding-top:16px}
-.challenge-page .execution-toolbar button.ghost{border-color:#6ee7c8;color:#6ee7c8;background:transparent}
-.challenge-page .execution-results,.challenge-page .execution-error{background:#101819;border-color:#35443f}
-.challenge-page .exam-resources{margin-top:24px;border-top:1px solid #26342f}
-.challenge-page .exam-resources>summary{padding:16px 0;color:#b7d8cb}
-.challenge-submitted{margin:0 0 12px;padding:14px 18px;border-left:3px solid #6ee7c8;background:#101b17;color:#d4eee1;font-weight:600}
-.challenge-page .exam-review{margin:24px 0;border:1px solid #26342f;border-radius:12px;background:#0e1213}
-.challenge-page .exam-review>summary{cursor:pointer;padding:18px 24px;color:#6ee7c8;font-weight:600}
-.challenge-page .exam-review .exam-question-stage{margin:0;border:0;border-top:1px solid #26342f;border-radius:0}
-.challenge-page .table-scroll{border:1px solid #26342f;border-radius:8px}
-.challenge-page table th{color:#a4b6b0;font-weight:500}
+.challenge-page .answer-options label:has(input:checked){background:#281a13}
+.challenge-page input[type=radio],.challenge-page input[type=checkbox]{accent-color:#e2603c}
+.challenge-page .exam-progress{color:#e2603c;font:600 13px var(--font-geist-mono),monospace}
+.challenge-page .exam-progress progress{width:100%;height:4px;accent-color:#e2603c}
+.challenge-page .exam-question-nav{border-top:1px solid #2e2723;padding-top:16px}
+.challenge-page .execution-toolbar button.ghost{border-color:#e2603c;color:#e2603c;background:transparent}
+.challenge-page .execution-results,.challenge-page .execution-error{background:#191411;border-color:#40342d}
+.challenge-page .exam-resources{margin-top:24px;border-top:1px solid #2e2723}
+.challenge-page .exam-resources>summary{padding:16px 0;color:#c9b8a8}
+.challenge-submitted{margin:0 0 12px;padding:14px 18px;border-left:3px solid #e2603c;background:#1c1411;color:#e2d3c4;font-weight:600}
+.challenge-page .exam-review{margin:24px 0;border:1px solid #2e2723;border-radius:12px;background:#151211}
+.challenge-page .exam-review>summary{cursor:pointer;padding:18px 24px;color:#e2603c;font-weight:600}
+.challenge-page .exam-review .exam-question-stage{margin:0;border:0;border-top:1px solid #2e2723;border-radius:0}
+.challenge-page .table-scroll{border:1px solid #2e2723;border-radius:8px}
+.challenge-page table th{color:#a99c8e;font-weight:500}
 @media(max-width:600px){.challenge-page{padding:24px 18px 56px}.challenge-hero>p:first-child{margin-bottom:30px}.challenge-page h1{font-size:37px}.challenge-description{font-size:15px}.challenge-guidance{margin:20px 0 26px;padding:14px}.challenge-page .card{padding:18px}.challenge-page .exam-question-nav button{flex:1 1 100%}}
 
 /* Durante a prova, uma questão ocupa o palco; os recursos técnicos ficam recolhidos abaixo. */
-:root:fullscreen{color-scheme:dark;background:#07090a}
-:root:fullscreen body{background:#07090a;color:#edf1f0;font-family:var(--font-geist),system-ui,sans-serif}
+:root:fullscreen{color-scheme:dark;background:#0d0b0a}
+:root:fullscreen body{background:#0d0b0a;color:#f2eae0;font-family:var(--font-geist),system-ui,sans-serif}
 :root:fullscreen header.top,:root:fullscreen .challenge-hero,:root:fullscreen .challenge-guidance{display:none}
 :root:fullscreen main{max-width:1000px;padding:22px 32px 64px}
-:root:fullscreen .exam-status{align-items:center;padding:0 0 16px;border-bottom:1px solid #25312e;color:#a4b6b0}
+:root:fullscreen .exam-status{align-items:center;padding:0 0 16px;border-bottom:1px solid #2a2320;color:#a99c8e}
 :root:fullscreen .exam-status video{width:92px}
 :root:fullscreen .exam-question-stage{background:transparent;border:0;border-radius:0;padding:0;margin:0}
 :root:fullscreen .exam-question-stage>.spread,:root:fullscreen .exam-question-stage>p{display:none}
 :root:fullscreen .exam-solo-form{gap:20px}
-:root:fullscreen .exam-progress{display:grid;gap:10px;padding-top:24px;color:#6ee7c8;font-family:var(--font-geist-mono),monospace;font-size:13px}
+:root:fullscreen .exam-progress{display:grid;gap:10px;padding-top:24px;color:#e2603c;font-family:var(--font-geist-mono),monospace;font-size:13px}
 :root:fullscreen .exam-progress p{margin:0}
-:root:fullscreen .exam-progress progress{appearance:none;width:100%;height:3px;border:0;background:#25312e}
-:root:fullscreen .exam-progress progress::-webkit-progress-bar{background:#25312e}
-:root:fullscreen .exam-progress progress::-webkit-progress-value{background:#6ee7c8}
-:root:fullscreen .exam-progress progress::-moz-progress-bar{background:#6ee7c8}
+:root:fullscreen .exam-progress progress{appearance:none;width:100%;height:3px;border:0;background:#2a2320}
+:root:fullscreen .exam-progress progress::-webkit-progress-bar{background:#2a2320}
+:root:fullscreen .exam-progress progress::-webkit-progress-value{background:#e2603c}
+:root:fullscreen .exam-progress progress::-moz-progress-bar{background:#e2603c}
 :root:fullscreen .exam-solo-form ol{margin:0;padding-left:30px}
-:root:fullscreen .exam-solo-form .question-item::marker{color:#6ee7c8;font-family:var(--font-geist-mono),monospace;font-size:18px}
+:root:fullscreen .exam-solo-form .question-item::marker{color:#e2603c;font-family:var(--font-geist-mono),monospace;font-size:18px}
 :root:fullscreen .exam-solo-form .question-item>p:first-child{max-width:760px;margin:16px 0 28px;font-size:clamp(25px,3vw,34px);font-weight:500;line-height:1.25;letter-spacing:-.03em}
 :root:fullscreen .exam-solo-form .question-item>p:first-child b{font-weight:500}
-:root:fullscreen .exam-solo-form .tag{vertical-align:middle;color:#9bb2a9;border-color:#2c3b36;letter-spacing:0;font-size:12px}
+:root:fullscreen .exam-solo-form .tag{vertical-align:middle;color:#a3978b;border-color:#3a2f28;letter-spacing:0;font-size:12px}
 :root:fullscreen .exam-solo-form .answer-options{border:0;padding:0;gap:0}
-:root:fullscreen .exam-solo-form .answer-options legend{padding:0 0 9px;color:#9bb2a9;font-weight:500}
-:root:fullscreen .exam-solo-form .answer-options label{padding:14px 12px;border-bottom:1px solid #26342f;border-radius:0;font-size:16px}
-:root:fullscreen .exam-solo-form .answer-options label:has(input:checked){background:#13231d;color:#edf1f0}
-:root:fullscreen .exam-solo-form input[type=radio]{accent-color:#6ee7c8}
-:root:fullscreen .exam-solo-form .answer-field{margin:24px 0 0;gap:10px;font-weight:500;color:#b7c7c0}
-:root:fullscreen .exam-solo-form textarea,:root:fullscreen .exam-solo-form .code-editor{background:#0e1213;color:#edf1f0;border-color:#2c3b36}
-:root:fullscreen .exam-solo-form textarea:focus-visible,:root:fullscreen .exam-solo-form button:focus-visible,:root:fullscreen .exam-resources summary:focus-visible{outline:2px solid #6ee7c8;outline-offset:3px}
-:root:fullscreen .exam-solo-form [role=status]{color:#9bb2a9}
-:root:fullscreen .exam-solo-form .execution-toolbar button{background:#6ee7c8;border-color:#6ee7c8;color:#07110e}
-:root:fullscreen .exam-solo-form .execution-toolbar button.ghost{background:transparent;border-color:#6ee7c8;color:#6ee7c8}
+:root:fullscreen .exam-solo-form .answer-options legend{padding:0 0 9px;color:#a3978b;font-weight:500}
+:root:fullscreen .exam-solo-form .answer-options label{padding:14px 12px;border-bottom:1px solid #2e2723;border-radius:0;font-size:16px}
+:root:fullscreen .exam-solo-form .answer-options label:has(input:checked){background:#281a13;color:#f2eae0}
+:root:fullscreen .exam-solo-form input[type=radio]{accent-color:#e2603c}
+:root:fullscreen .exam-solo-form .answer-field{margin:24px 0 0;gap:10px;font-weight:500;color:#c4b5a6}
+:root:fullscreen .exam-solo-form textarea,:root:fullscreen .exam-solo-form .code-editor{background:#151211;color:#f2eae0;border-color:#3a2f28}
+:root:fullscreen .exam-solo-form textarea:focus-visible,:root:fullscreen .exam-solo-form button:focus-visible,:root:fullscreen .exam-resources summary:focus-visible{outline:2px solid #e2603c;outline-offset:3px}
+:root:fullscreen .exam-solo-form [role=status]{color:#a3978b}
+:root:fullscreen .exam-solo-form .execution-toolbar button{background:#e2603c;border-color:#e2603c;color:#1c0906}
+:root:fullscreen .exam-solo-form .execution-toolbar button.ghost{background:transparent;border-color:#e2603c;color:#e2603c}
 :root:fullscreen .exam-solo-form .execution-toolbar button:disabled{opacity:.55}
-:root:fullscreen .exam-solo-form .notice{border-color:#f5b867;background:#171b17;color:#d9d7c8}
-:root:fullscreen .exam-question-nav{border-top:1px solid #25312e;padding-top:18px}
-:root:fullscreen .exam-question-nav button{border-color:#6ee7c8;background:#6ee7c8;color:#07110e}
-:root:fullscreen .exam-question-nav button.ghost{background:transparent;color:#6ee7c8}
-:root:fullscreen .exam-resources{margin-top:32px;border-top:1px solid #25312e;color:#a4b6b0}
+:root:fullscreen .exam-solo-form .notice{border-color:#e3b65c;background:#1f1a12;color:#ded3b8}
+:root:fullscreen .exam-question-nav{border-top:1px solid #2a2320;padding-top:18px}
+:root:fullscreen .exam-question-nav button{border-color:#e2603c;background:#e2603c;color:#1c0906}
+:root:fullscreen .exam-question-nav button.ghost{background:transparent;color:#e2603c}
+:root:fullscreen .exam-resources{margin-top:32px;border-top:1px solid #2a2320;color:#a99c8e}
 :root:fullscreen .exam-resources>summary{font-size:14px;font-weight:500}
-:root:fullscreen .exam-resources .card{background:#0e1213;border-color:#26342f;color:#edf1f0}
-:root:fullscreen .exam-resources input{background:#0e1213;color:#edf1f0;border-color:#2c3b36}
+:root:fullscreen .exam-resources .card{background:#151211;border-color:#2e2723;color:#f2eae0}
+:root:fullscreen .exam-resources input{background:#151211;color:#f2eae0;border-color:#3a2f28}
 @media(max-width:600px){:root:fullscreen main{padding:14px 20px 50px}:root:fullscreen .exam-status video{width:68px}:root:fullscreen .exam-solo-form .question-item>p:first-child{font-size:25px}:root:fullscreen .exam-solo-form ol{padding-left:24px}}
 
 /* Cadastro e entrada seguem a landing; nenhum estilo vaza para outras rotas. */
-body:has(.auth-page){--bg:#07090a;--card:#0e1213;--text:#edf1f0;--muted:#a4b6b0;--line:#26342f;--brand:#6ee7c8;--brand-ink:#07110e;--bad:#ff9c94;color-scheme:dark;font-family:var(--font-geist),system-ui,sans-serif}
-body:has(.auth-page) header.top{background:#0e1213;border-color:#26342f}
-body:has(.auth-page) header.top nav a{color:#b7d8cb}
-body:has(.auth-page) header.top nav .btn{color:#07110e}
+body:has(.auth-page){--bg:#0d0b0a;--card:#151211;--text:#f2eae0;--muted:#a99c8e;--line:#2e2723;--brand:#e2603c;--brand-ink:#1c0906;--bad:#ff9c8a;color-scheme:dark;font-family:var(--font-geist),system-ui,sans-serif}
+body:has(.auth-page) header.top{background:#151211;border-color:#2e2723}
+body:has(.auth-page) header.top nav a{color:#c9b8a8}
+body:has(.auth-page) header.top nav .btn{color:#1c0906}
 .auth-page{max-width:1160px;min-height:calc(100svh - 64px);display:grid;align-items:center;padding:48px 32px 80px}
 .auth-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.85fr);gap:clamp(32px,8vw,110px);align-items:center}
 .auth-intro{padding-bottom:30px}
 .auth-intro h1{max-width:600px;margin:0 0 20px;font-size:clamp(42px,5vw,68px);line-height:1.07;letter-spacing:-.055em;font-weight:560}
-.auth-intro>p{max-width:500px;color:#b7c8c0;font-size:17px;line-height:1.7}
-.auth-privacy{margin:18px 0 0;color:#a4b6b0;font-size:13px}
-.auth-panel{padding:32px;background:#0e1213;border:1px solid #26342f;border-radius:14px}
+.auth-intro>p{max-width:500px;color:#c4b5a6;font-size:17px;line-height:1.7}
+.auth-privacy{margin:18px 0 0;color:#a99c8e;font-size:13px}
+.auth-panel{padding:32px;background:#151211;border:1px solid #2e2723;border-radius:14px}
 .auth-panel h2{margin:0 0 6px;font-size:27px;letter-spacing:-.035em}
 .auth-panel>p.muted{margin:0 0 26px}
 .auth-panel form.stack{max-width:none;gap:18px}
-.auth-panel label{gap:8px;font-size:14px;color:#d5e0db}
-.auth-panel input{width:100%;min-height:46px;padding:10px 12px;border-color:#35443f;background:#101819;color:#edf1f0}
-.auth-panel input:focus-visible,.auth-panel button:focus-visible,.auth-panel a:focus-visible{outline:2px solid #6ee7c8;outline-offset:3px}
-.auth-panel button{min-height:46px;margin-top:6px;background:#6ee7c8;border-color:#6ee7c8;color:#07110e}
-.auth-switch{margin:24px 0 0;padding-top:20px;border-top:1px solid #26342f;color:#a4b6b0}
-.auth-switch a{color:#6ee7c8;font-weight:600}
+.auth-panel label{gap:8px;font-size:14px;color:#e3d6c9}
+.auth-panel input{width:100%;min-height:46px;padding:10px 12px;border-color:#40342d;background:#191411;color:#f2eae0}
+.auth-panel input:focus-visible,.auth-panel button:focus-visible,.auth-panel a:focus-visible{outline:2px solid #e2603c;outline-offset:3px}
+.auth-panel button{min-height:46px;margin-top:6px;background:#e2603c;border-color:#e2603c;color:#1c0906}
+.auth-switch{margin:24px 0 0;padding-top:20px;border-top:1px solid #2e2723;color:#a99c8e}
+.auth-switch a{color:#e2603c;font-weight:600}
 @media(max-width:760px){.auth-page{min-height:0;padding:36px 20px 64px}.auth-layout{grid-template-columns:1fr;gap:26px}.auth-intro{padding:0}.auth-intro h1{font-size:clamp(34px,9vw,48px)}.auth-intro>p{font-size:15px}.auth-panel{padding:24px}}

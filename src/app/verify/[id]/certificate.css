@@ -55,7 +55,7 @@
   .certificate-tools button { margin-bottom: 6px; }
 }
 @media print {
-  body:has(.certificate-page) { color-scheme: light; --bg: white; --text: #121916; --card: white; --muted: #33473e; --line: #abb9b2; --brand: #165e4a; --ok: #165e4a; --bad: #87251f; --warn: #785200; background: white; color: var(--text); }
+  body:has(.certificate-page) { color-scheme: light; --bg: white; --text: #191411; --card: white; --muted: #40332b; --line: #b3a697; --brand: #8a3a22; --ok: #8a3a22; --bad: #8a2f1f; --warn: #785200; background: white; color: var(--text); }
   .challenge-page.certificate-page { max-width: none; padding: 12mm; }
   .certificate-header { margin: 0 0 14pt; }
   .certificate-header h1 { font-size: 22pt; margin-top: 12pt; }

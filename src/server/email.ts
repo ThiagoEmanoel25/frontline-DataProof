@@ -47,19 +47,19 @@ export function certificateEmail(input: CertificateEmailInput, baseUrl: string):
   ].join('\n');
   const html = `<!doctype html>
 <html lang="pt-BR">
-  <body style="margin:0;padding:24px;background:#0b1210;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#e8f2ee">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#111c18;border-radius:16px;overflow:hidden">
+  <body style="margin:0;padding:24px;background:#100d0b;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#efe6da">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#1b1512;border-radius:16px;overflow:hidden">
       <tr><td style="padding:28px 28px 8px">
-        <p style="margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7fe0c0">DataProof</p>
+        <p style="margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#f08a66">DataProof</p>
         <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">${escapeHtml(greeting)}</h1>
-        <p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#c9d8d2">Seu certificado de <strong>${escapeHtml(achievement)}</strong> foi emitido e já pode ser verificado publicamente.</p>
-        <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#c9d8d2">O QR code do certificado aponta para a página abaixo, que mostra o estado atualizado da credencial.</p>
-        <p style="margin:0 0 24px"><a href="${verifyUrl}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#7fe0c0;color:#062018;font-weight:600;text-decoration:none">Verificar certificado</a></p>
-        <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#8fa79f">Se o botão não abrir, copie o endereço:</p>
-        <p style="margin:0 0 24px;font-size:13px;word-break:break-all;color:#7fe0c0">${verifyUrl}</p>
+        <p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#d5c7b8">Seu certificado de <strong>${escapeHtml(achievement)}</strong> foi emitido e já pode ser verificado publicamente.</p>
+        <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#d5c7b8">O QR code do certificado aponta para a página abaixo, que mostra o estado atualizado da credencial.</p>
+        <p style="margin:0 0 24px"><a href="${verifyUrl}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#f08a66;color:#2a120c;font-weight:600;text-decoration:none">Verificar certificado</a></p>
+        <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#9a8d81">Se o botão não abrir, copie o endereço:</p>
+        <p style="margin:0 0 24px;font-size:13px;word-break:break-all;color:#f08a66">${verifyUrl}</p>
       </td></tr>
-      <tr><td style="padding:16px 28px 28px;border-top:1px solid #1f2f29">
-        <p style="margin:0;font-size:12px;line-height:1.6;color:#6f857d">Esta mensagem foi enviada porque uma credencial DataProof foi emitida para este endereço. Não responda a este e-mail.</p>
+      <tr><td style="padding:16px 28px 28px;border-top:1px solid #2a2320">
+        <p style="margin:0;font-size:12px;line-height:1.6;color:#6e6056">Esta mensagem foi enviada porque uma credencial DataProof foi emitida para este endereço. Não responda a este e-mail.</p>
       </td></tr>
     </table>
   </body>

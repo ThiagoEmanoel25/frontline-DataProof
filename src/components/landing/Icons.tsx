@@ -29,10 +29,10 @@ export type IconName =
 export function BrandMark(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path d="M12 2.5 21 7.6v8.8L12 21.5 3 16.4V7.6L12 2.5Z" fill="#6ee7c8" />
-      <path d="M12 2.5 21 7.6 12 12.6 3 7.6 12 2.5Z" fill="#edf1f0" />
-      <path d="M12 12.6 21 7.6v8.8L12 21.5v-8.9Z" fill="#07090a" opacity="0.48" />
-      <path d="M8.7 13.8 10.9 16l4.6-4.7" stroke="#07090a" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 2.5 21 7.6v8.8L12 21.5 3 16.4V7.6L12 2.5Z" fill="#e2603c" />
+      <path d="M12 2.5 21 7.6 12 12.6 3 7.6 12 2.5Z" fill="#f2eae0" />
+      <path d="M12 12.6 21 7.6v8.8L12 21.5v-8.9Z" fill="#0d0b0a" opacity="0.48" />
+      <path d="M8.7 13.8 10.9 16l4.6-4.7" stroke="#0d0b0a" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
