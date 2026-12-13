@@ -37,7 +37,7 @@ Começar pela entrevista com microfone físico e provedor real (INT3). A jornada
 
 | # | Tarefa | Prioridade | Prova exigida | Status |
 |---|---|---|---|---|
-| P45b | Manter instruções claras e retomar a mesma tentativa após login no SEB | P0 | Prints desktop/mobile e E2E de entrada e cadastro com retorno à tentativa | feita localmente; publicação pendente |
+| P45b | Manter instruções claras e retomar a mesma tentativa após login no SEB | P0 | Prints desktop/mobile e E2E de entrada e cadastro com retorno à tentativa | feita; publicada em Production no fork |
 | DOC1 | Consolidar a visão geral do produto e alinhar decisões centrais à implementação | P1 | README com escopo, fluxo, arquitetura, limites, decisões aprovadas e mapa documental; links e afirmações conferidos | feita; documentação revisada contra código e ADRs |
 | INT1 | Aplicar o visual da landing ao fluxo de entrada, trilhas, tentativa e prova | P0 | Playwright desktop e mobile com prints conferidos | feita na branch de integração |
 | INT2 | Abrir a entrevista Data Engineer após o envio final e usar o contrato A10 | P0 | Playwright desktop e mobile do envio final até o chat e a decisão com áudio sintético | feita na branch de integração |
