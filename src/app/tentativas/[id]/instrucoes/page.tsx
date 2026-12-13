@@ -10,13 +10,11 @@ import {
   SEB_CONFIG_PATH,
   dataproofLaunchUrl,
   isExamBrowserUserAgent,
-  sebLaunchUrl,
 } from '@/domain/exam-browser';
 import { PROHIBITED_EXECUTABLE_NAMES } from '@/domain/seb-config';
 import { getTrack } from '@/domain/tracks';
 import { env } from '@/server/env';
 import { NotFoundError, getOwnAttempt } from '@/server/learning';
-import { publicOrigin } from '@/server/public-url';
 import { requireUser } from '@/server/session';
 import './instrucoes.css';
 
@@ -24,9 +22,9 @@ export const dynamic = 'force-dynamic';
 
 const RULES = [
   'A prova roda em tela cheia e modo kiosk, sem trocar de programa, aba ou janela. Tentativas de sair ficam registradas.',
-  'Câmera e microfone permanecem ativos durante a sessão; mantenha apenas você no ambiente, sem celular ou material externo.',
-  `Feche antes de abrir o aplicativo: acesso remoto (AnyDesk, TeamViewer, RustDesk), câmeras virtuais/gravadores (OBS, ManyCam, ShareX) e assistentes de IA (${PROHIBITED_EXECUTABLE_NAMES.length} processos monitorados).`,
-  'Use apenas 1 monitor ativo (Win+P → Somente tela do computador) e conexão estável. O tempo continua correndo se recarregar.',
+  'Durante a prova, o site usa câmera e microfone para sinais de integridade. Na entrevista, o microfone grava apenas quando você inicia cada resposta.',
+  `Feche acesso remoto, gravadores, câmeras virtuais e assistentes de IA antes de começar. O DataProof Exam no Windows confere ${PROHIBITED_EXECUTABLE_NAMES.length} processos proibidos; no macOS, siga os controles do SEB.`,
+  'Use apenas 1 monitor ativo e conexão estável. No Windows, pressione Win+P e selecione Somente tela do computador. O tempo continua correndo se recarregar.',
 ] as const;
 
 export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]/instrucoes'>) {
@@ -40,13 +38,11 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
   if (!track) notFound();
 
   const requestHeaders = await headers();
-  const origin = publicOrigin(requestHeaders, 'http://localhost:3000');
   // Informativo: identifica o User-Agent do app. A validação criptográfica do header (C7) ainda não está implementada no servidor.
   const insideExamBrowser = isExamBrowserUserAgent(requestHeaders.get('user-agent'));
   const attemptOpen = attempt.state === 'in_progress';
   const downloadUrl = env().DATAPROOF_EXAM_DOWNLOAD_URL ?? DEFAULT_DATAPROOF_EXAM_DOWNLOAD_URL;
   const launchUrl = dataproofLaunchUrl(id);
-  const planBLaunchUrl = sebLaunchUrl(origin, id);
   const examUrl = `/tentativas/${id}/desafio`;
 
   return (
@@ -159,15 +155,16 @@ export default async function Instrucoes({ params }: PageProps<'/tentativas/[id]
               </div>
               <p className="small muted">
                 Caso sua máquina bloqueie executáveis sem assinatura comercial ou utilize macOS, use o{' '}
-                <b>Safe Exam Browser oficial</b> com o arquivo de configuração da DataProof (mesma política de segurança, saída limpa em <code>{EXAM_QUIT_PATH}</code> e lista de {PROHIBITED_EXECUTABLE_NAMES.length} processos proibidos).
+                <b>Safe Exam Browser oficial</b> com a configuração da DataProof para navegação restrita e saída por <code>{EXAM_QUIT_PATH}</code>. A lista de processos proibidos é aplicada no Windows; no macOS, a proteção depende dos controles do SEB.
               </p>
-              <p className="small muted">Ao entrar com a conta que iniciou esta tentativa, o SEB volta a estas instruções para você continuar.</p>
+              <p className="small muted">Entre no site antes de abrir o SEB. A prova desta tentativa aparece diretamente nele.{attempt.trackId === 'data-engineer' && ' Depois do envio final, a entrevista continua no SEB, usando o microfone e sem novo login. A vigilância de câmera da prova não continua na entrevista.'}</p>
               <div className="row">
-                <a className="btn ghost" href={planBLaunchUrl}>
-                  Abrir no Safe Exam Browser (Plano B)
-                </a>
+                <form method="post" action="/seb/launch">
+                  <input type="hidden" name="attemptId" value={id} />
+                  <button className="btn ghost" type="submit">Abrir prova no Safe Exam Browser</button>
+                </form>
                 <a className="btn ghost" href={`${SEB_CONFIG_PATH}?attemptId=${id}`}>
-                  Baixar configuração dataproof.seb
+                  Baixar configuração manual
                 </a>
                 <a className="small" href={OFFICIAL_SEB_DOWNLOAD_URL} target="_blank" rel="noreferrer">
                   Instalar Safe Exam Browser oficial

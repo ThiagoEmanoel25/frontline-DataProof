@@ -28,6 +28,7 @@ body:has(.instructions-page) header.top nav .btn{color:#07110e}
 .instructions-page .tag.ok{border-color:#315044;color:#9bf1d6}
 .instructions-page .tag.warn{border-color:#665128;color:#f5b867}
 .instructions-page .card .row{gap:12px;margin:22px 0 16px}
+.instructions-page .card .row form{margin:0}
 .instructions-page .btn{min-height:44px;padding:11px 18px;border-color:#6ee7c8;background:#6ee7c8;color:#07110e;font-size:13px;font-weight:700}
 .instructions-page .btn:hover{background:#a8f4dd;border-color:#a8f4dd}
 .instructions-page .btn.ghost{background:transparent;color:#6ee7c8}
@@ -53,5 +54,6 @@ body:has(.instructions-page) header.top nav .btn{color:#07110e}
   .instructions-page .card h3{font-size:26px}
   .instructions-page .card .spread{align-items:flex-start}
   .instructions-page .card .row{align-items:stretch}
+  .instructions-page .card .row form{width:100%}
   .instructions-page .card .row .btn{width:100%;text-align:center}
 }

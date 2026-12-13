@@ -37,11 +37,34 @@ test('entrada DataProof Exam, fallback Plano B (/dataproof.seb) e saída limpa (
   );
   await expect(page.getByRole('link', { name: 'Baixar DataProof Exam' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Guia rápido de instalação/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Abrir no Safe Exam Browser (Plano B)' })).toHaveAttribute(
-    'href',
-    `seb://127.0.0.1:3100/dataproof.seb?attemptId=${attemptId}`,
-  );
+  await expect(page.getByRole('button', { name: 'Abrir prova no Safe Exam Browser' })).toBeVisible();
+  await expect(page.locator('form[action="/seb/launch"] input[name="attemptId"]')).toHaveValue(attemptId);
   await shot(page, '17-instrucoes-dataproof-exam');
+
+  // Handoff de uso único: o navegador comum autoriza, o SEB começa sem cookies na prova.
+  const launchResponse = await page.request.post('/seb/launch', {
+    form: { attemptId },
+    headers: { origin: new URL(page.url()).origin },
+    maxRedirects: 0,
+  });
+  expect(launchResponse.status(), await launchResponse.text()).toBe(303);
+  const launchLocation = launchResponse.headers().location;
+  expect(launchLocation).toMatch(new RegExp(`^seb://127\\.0\\.0\\.1:3100/dataproof\\.seb\\?attemptId=${attemptId}&handoff=[a-f0-9]{64}$`));
+  const configUrl = launchLocation.replace(/^seb:/, 'http:');
+  const handoffConfigResponse = await page.request.get(configUrl);
+  expect(handoffConfigResponse.status()).toBe(200);
+  const handoffConfig = await handoffConfigResponse.text();
+  const claimUrl = handoffConfig.match(/<key>startURL<\/key>\s*<string>([^<]+)<\/string>/)?.[1]?.replaceAll('&amp;', '&');
+  expect(claimUrl).toContain(`/seb/claim?attemptId=${attemptId}&handoff=`);
+  const handoffSebContext = await browser.newContext({ userAgent: 'SEB/3.10.0' });
+  const handoffSebPage = await handoffSebContext.newPage();
+  await handoffSebPage.goto(claimUrl!);
+  await expect(handoffSebPage).toHaveURL(`/tentativas/${attemptId}/desafio`);
+  await expect(handoffSebPage.getByRole('heading', { name: 'Desafio: AI Engineer' })).toBeVisible();
+  await shot(handoffSebPage, '17c-prova-direta-seb');
+  await handoffSebContext.close();
+  const replayResponse = await page.request.get(claimUrl!, { maxRedirects: 0 });
+  expect(replayResponse.status()).toBeGreaterThanOrEqual(400);
 
   // O SEB inicia com cookies limpos: a entrada deve retomar esta tentativa.
   const cleanSebContext = await browser.newContext({ userAgent: 'SEB/3.10.0' });
@@ -66,6 +89,10 @@ test('entrada DataProof Exam, fallback Plano B (/dataproof.seb) e saída limpa (
   await signUp(otherPage, 'Intruso');
   const forbiddenRes = await otherPage.goto(`/tentativas/${attemptId}/instrucoes`);
   expect(forbiddenRes?.status()).toBe(404);
+  const foreignLaunch = await otherPage.request.post('/seb/launch', {
+    form: { attemptId }, headers: { origin: new URL(otherPage.url()).origin }, maxRedirects: 0,
+  });
+  expect(foreignLaunch.status()).toBe(403);
   await otherContext.close();
 
   // Simula visualização dentro do DataProof Exam / SEB (User-Agent com SEB/).
@@ -112,4 +139,37 @@ test('entrada DataProof Exam, fallback Plano B (/dataproof.seb) e saída limpa (
   await expect(page.getByRole('heading', { name: 'Encerrar sessão de prova' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Fechar DataProof Exam' })).toHaveAttribute('href', '/sair-prova');
   await shot(page, '18-sair-prova');
+});
+
+test('Data Engineer continua a entrevista na mesma sessão do SEB após enviar a prova', async ({ page, browser }) => {
+  test.setTimeout(180_000);
+  await signUp(page, 'CandidatoSebDefesa');
+  await page.locator('[data-track="data-engineer"]').getByRole('button', { name: 'Iniciar tentativa' }).click();
+  await expect(page).toHaveURL(/\/tentativas\/[a-f0-9]{24}$/);
+  const attemptId = new URL(page.url()).pathname.split('/').pop()!;
+  const launchResponse = await page.request.post('/seb/launch', {
+    form: { attemptId }, headers: { origin: new URL(page.url()).origin }, maxRedirects: 0,
+  });
+  expect(launchResponse.status(), await launchResponse.text()).toBe(303);
+  const configUrl = launchResponse.headers().location.replace(/^seb:/, 'http:');
+  const config = await (await page.request.get(configUrl)).text();
+  const claimUrl = config.match(/<key>startURL<\/key>\s*<string>([^<]+)<\/string>/)?.[1]?.replaceAll('&amp;', '&');
+  expect(claimUrl).toBeTruthy();
+  const sebContext = await browser.newContext({ userAgent: 'SEB/3.10.0', permissions: ['camera', 'microphone'] });
+  const sebPage = await sebContext.newPage();
+  await sebPage.goto(claimUrl!);
+  await expect(sebPage).toHaveURL(`/tentativas/${attemptId}/desafio`);
+  await sebPage.getByLabel(/Li e aceito/).check();
+  await sebPage.getByRole('button', { name: 'Aceitar e continuar' }).click();
+  await sebPage.getByRole('button', { name: 'Iniciar prova (tela cheia)' }).click();
+  const exam = sebPage.getByRole('region', { name: 'Questões da prova Data Engineer' });
+  for (let index = 0; index < 7; index++) {
+    if (index === 1 || index === 2) await exam.getByRole('textbox', { name: /Justificativa da questão/ }).fill('Expliquei a deduplicação por identificador e a receita por loja.');
+    await exam.getByRole('button', { name: 'Próxima questão' }).click();
+  }
+  await exam.getByRole('button', { name: 'Enviar prova final' }).click();
+  await expect(sebPage).toHaveURL(`/tentativas/${attemptId}/defesa`);
+  await expect(sebPage.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+  await shot(sebPage, '17d-entrevista-na-mesma-sessao-seb');
+  await sebContext.close();
 });
