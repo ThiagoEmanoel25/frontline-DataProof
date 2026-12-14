@@ -153,7 +153,9 @@ describe('geração de perguntas da entrevista técnica', () => {
     await expect(getInterviewQuestions(session, String(attemptId))).rejects.toThrow(/500/);
 
     reads.submission.mockReturnValueOnce({ sort: () => ({ limit: () => ({ next: async () => examSubmission }) }) });
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ output: [{}] }) }));
+    const empty = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ output: [{}] }) });
+    vi.stubGlobal('fetch', empty);
     await expect(getInterviewQuestions(session, String(attemptId))).rejects.toThrow(/não retornou perguntas/);
+    expect(empty).toHaveBeenCalledTimes(3);
   });
 });

@@ -11,6 +11,9 @@ import { parseInterviewQuestions, type InterviewQuestions, type InterviewSource 
 import { writtenDefenseLines } from '@/domain/defense-material';
 import { hasConsent } from '@/domain/integrity';
 
+const INTERVIEW_GENERATION_ATTEMPTS = 3;
+class InterviewHttpError extends Error {}
+
 export class MissingDefenseMaterialError extends PolicyError {}
 
 export const INTERVIEW_PROMPT_VERSION = 'perguntas-v2-analise';
@@ -64,6 +67,15 @@ export async function getInterviewQuestions(session: Session, attemptId: string)
   if (!key || !model) throw new Error('Modelo de entrevista não configurado.');
   return generateDefenseStage(submissions, submission, 'interviewQuestions', { interviewQuestions: { $exists: false } },
     doc => doc.interviewQuestions, async () => {
+      // O modelo às vezes cita trecho não literal ou repetido; tenta de novo antes de falhar.
+      for (let attempt = 1; ; attempt++) {
+        try { return await generateOnce(); } catch (error) {
+          if (error instanceof InterviewHttpError || attempt >= INTERVIEW_GENERATION_ATTEMPTS) throw error;
+        }
+      }
+    });
+
+  async function generateOnce() {
       const response = await fetch('https://api.openai.com/v1/responses', {
         method: 'POST',
         headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
@@ -81,12 +93,12 @@ export async function getInterviewQuestions(session: Session, attemptId: string)
         }),
         signal: AbortSignal.timeout(20_000),
       });
-      if (!response.ok) throw new Error(`Geração da entrevista indisponível (${response.status}).`);
+      if (!response.ok) throw new InterviewHttpError(`Geração da entrevista indisponível (${response.status}).`);
       const payload: unknown = await response.json();
       const output = (payload as { output?: { content?: { type?: string; text?: string }[] }[] }).output
         ?.flatMap(item => item.content ?? []).find(item => item.type === 'output_text')?.text;
       if (!output) throw new Error('Modelo não retornou perguntas.');
       const questions = parseInterviewQuestions(JSON.parse(output), source);
       return { interviewQuestions: questions, interviewPromptVersion: INTERVIEW_PROMPT_VERSION };
-    });
+  }
 }
