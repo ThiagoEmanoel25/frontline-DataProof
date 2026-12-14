@@ -27,7 +27,8 @@ export function hasRecognizableSpeech(text: string): boolean {
 
 /** Trechos literais curtos que o modelo pode citar; preservam o texto transcrito. */
 export function defenseQuoteOptions(transcripts: readonly string[]): string[] {
-  const options = transcripts.flatMap(text => text.split(/[.!?\n]+/).flatMap(sentence => {
+  // Aspas duplas também cortam o trecho: a saída estruturada da OpenAI recusa `"` nas opções do enum.
+  const options = transcripts.flatMap(text => text.split(/[.!?\n"]+/).flatMap(sentence => {
     const parts: string[] = [];
     for (let start = 0; start < sentence.length; start += 150) {
       const part = sentence.slice(start, start + 150).trim();

@@ -33,7 +33,7 @@ export type FollowupQuestion = z.infer<typeof followupQuestionSchema>;
 
 export function followupQuoteOptions(transcripts: string[], excerpts: { text: string }[]) {
   const speech = defenseQuoteOptions(transcripts).filter(quote => quote.length >= 4 && quote.length <= 160).slice(0, 30);
-  const delivery = [...new Set(excerpts.flatMap(item => item.text.split(/\r?\n/))
+  const delivery = [...new Set(excerpts.flatMap(item => item.text.split(/\r?\n|"/))
     .map(line => line.trim().slice(0, 160)).filter(Boolean))].slice(0, 30);
   return { speech, delivery };
 }

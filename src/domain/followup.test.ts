@@ -23,4 +23,11 @@ describe('pergunta de acompanhamento', () => {
       .toBe('Você disse “Removi duplicatas”. Como testou a limpeza?');
     expect(() => parseFollowupQuestion({ ...question, text: 'x'.repeat(401) }, transcripts, excerpts)).toThrow();
   });
+
+  it('nunca oferece trecho com aspas duplas, que a saída estruturada da OpenAI recusa', () => {
+    const options = followupQuoteOptions(['Usei o filtro "status = pago" antes de somar.'], [{ text: 'df["valor"] = df["valor"].fillna(0)' }]);
+    expect([...options.speech, ...options.delivery].some(quote => quote.includes('"'))).toBe(false);
+    expect(options.speech).toContain('status = pago');
+    expect(options.delivery).toContain('valor');
+  });
 });
