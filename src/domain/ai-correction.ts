@@ -59,10 +59,11 @@ export function gradeAiCorrection(
     ? round2(multipleChoice.earnedPoints / multipleChoice.maxPoints * DEFAULT_POLICY.weights.functionality) : 0;
   const rubricVersions = Object.fromEntries(analysis.map((question) => [question.id, question.rubric.version]));
 
-  for (const item of parsed.analysis) {
+  // A evidência só ilustra o feedback (a nota vem das alternativas): citação não literal é descartada, não derruba a correção.
+  const analysisItems = parsed.analysis.map((item) => {
     const justification = byId.get(item.questionId)?.justification ?? '';
-    if (item.evidence && !justification.includes(item.evidence)) throw new Error(`Evidência inválida na análise ${item.questionId}.`);
-  }
+    return item.evidence && !justification.includes(item.evidence) ? { ...item, evidence: '' } : item;
+  });
   const allAnswers = answers.map((answer) => answer.justification).join('\n');
   if (parsed.manipulation.evidence && !allAnswers.includes(parsed.manipulation.evidence)) {
     throw new Error('A evidência de manipulação não está na resposta.');
@@ -73,7 +74,7 @@ export function gradeAiCorrection(
   }
 
   return {
-    analysis: parsed.analysis,
+    analysis: analysisItems,
     manipulation: instructionAttempt
       ? { detected: true, evidence: parsed.manipulation.evidence || instructionAttempt }
       : parsed.manipulation,

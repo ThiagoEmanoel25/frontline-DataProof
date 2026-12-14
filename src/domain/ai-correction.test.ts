@@ -65,11 +65,13 @@ describe('correção A7 (só questões de análise)', () => {
     expect(result.functionalityPoints).toBeLessThan(50);
   });
 
-  it('rejeita IDs inesperados, evidência inventada e campos de código', () => {
+  it('rejeita IDs inesperados e campos de código; descarta evidência inventada sem derrubar a nota', () => {
     const unknown = output(); unknown.analysis[0].questionId = 'inventada';
     expect(() => grade(unknown)).toThrow(/ausentes, repetidos ou desconhecidos/);
     const fake = output(); fake.analysis[0].evidence = 'trecho que não existe';
-    expect(() => grade(fake)).toThrow(/Evidência inválida/);
+    const graded = grade(fake);
+    expect(graded.analysis[0].evidence).toBe('');
+    expect(graded.functionalityPoints).toBe(grade(output()).functionalityPoints);
     expect(() => grade({ ...output(), practice: [] })).toThrow();
   });
 
