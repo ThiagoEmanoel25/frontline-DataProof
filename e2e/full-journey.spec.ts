@@ -76,7 +76,7 @@ async function takeExam(page: Page, profile: Profile, mode: Mode) {
   await shot(page, `${tag}-02-prova-respondida`);
   await exam.getByRole('button', { name: 'Enviar prova final' }).click();
   await expect(page).toHaveURL(new RegExp(`/tentativas/${attemptId}/defesa$`), { timeout: 60_000 });
-  await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeVisible();
   return attemptId;
 }
 

@@ -85,17 +85,17 @@ for (const profile of profiles) test(`${profile}: percorre a prova só com justi
     }
     await page.getByRole('button', { name: 'Enviar prova final' }).click();
     await expect(page).toHaveURL(new RegExp(`${base}/defesa$`));
-    await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeVisible();
     await expect.poll(async () => (await database.collection('attempts').findOne({ _id: attemptId }))?.state).toBe('submitted');
 
     // Simula uma prova já enviada que foi feita com o termo anterior à entrevista.
     await database.collection('attempts').updateOne({ _id: attemptId }, { $set: { 'consent.version': 'lgpd-2026-12-v2' } });
     await page.goto(`${base}/defesa`);
-    await expect(page.getByRole('heading', { name: 'Antes de usar o microfone' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Antes de começar a entrevista' })).toBeVisible();
     await shot(page, 'consentimento-entrevista');
     await page.getByRole('checkbox', { name: /aceito o uso das minhas respostas/ }).check();
     await page.getByRole('button', { name: 'Aceitar e abrir entrevista' }).click();
-    await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeVisible();
     const linked = await database.collection('submissions').findOne({ attemptId, source: 'exam' });
     expect(linked?._id.equals(attemptId)).toBe(true);
     expect(linked?.evaluation).toBeUndefined();
@@ -115,24 +115,20 @@ for (const profile of profiles) test(`${profile}: percorre a prova só com justi
       firstResponseLost = true;
       await route.abort('connectionreset');
     });
-    await page.clock.install();
     for (let index = 1; index <= 3; index++) {
-      await page.getByRole('button', { name: `Começar resposta ${index}` }).click();
-      // O WAV do microfone falso tem 7 s; o fluxo grava por 75 s no relógio da página.
-      await page.waitForTimeout(8_000);
-      await page.clock.fastForward(76_000);
+      await page.getByLabel(`Sua resposta ${index}`).fill(transcript);
+      await page.getByRole('button', { name: `Enviar resposta ${index}` }).click();
       await expect(page.locator('.defense-chat-student').filter({ hasText: transcript })).toHaveCount(index, { timeout: 20_000 });
       if (index === 1) {
         expect(firstResponseLost).toBe(true);
-        await expect(page.getByRole('button', { name: 'Começar resposta 2' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Reenviar a mesma gravação' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Enviar resposta 2' })).toBeVisible();
       }
       if (index === 2) {
         const followup = page.getByText(/Como verificou o efeito disso na receita da loja\?/);
         await expect(followup).toBeVisible();
         await page.reload();
         await expect(followup).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Começar resposta 3' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Enviar resposta 3' })).toBeVisible();
       }
     }
     await expect(page.getByText('Avaliação registrada.')).toBeVisible({ timeout: 20_000 });

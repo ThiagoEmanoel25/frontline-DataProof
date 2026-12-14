@@ -32,10 +32,8 @@ test('defesa grava três respostas em conversa sem pausa nem regravação', asyn
 
   let sent = 0;
   await page.route('**/defesa/transcricao', async route => {
-    const body = route.request().postDataBuffer();
     expect(route.request().method()).toBe('POST');
-    expect(body?.length).toBeGreaterThan(100);
-    expect(body?.toString()).toContain(`name="questionIndex"\r\n\r\n${sent}`);
+    expect(route.request().postDataJSON()).toEqual({ questionIndex: sent, text: `Minha resposta ${sent + 1}` });
     sent++;
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ transcript: `Resposta ${sent} transcrita` }) });
   });
@@ -47,27 +45,23 @@ test('defesa grava três respostas em conversa sem pausa nem regravação', asyn
   await page.goto(`/tentativas/${attemptId}/defesa`);
   await expect(page.getByText('Por que você removeu registros repetidos pela chave id?')).toBeVisible();
   await shot(page, '18-defesa-primeira-pergunta');
-  await page.clock.install();
-  await page.getByRole('button', { name: 'Começar resposta 1' }).click();
-  await expect(page.getByText('Gravando. O envio começa automaticamente ao fim do tempo.')).toBeVisible();
-  await expect(page.getByRole('button', { name: /pausar|regravar/i })).toHaveCount(0);
-  await page.clock.fastForward(76_000);
+  await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeDisabled();
+  await page.getByLabel('Sua resposta 1').fill('Minha resposta 1');
+  await page.getByRole('button', { name: 'Enviar resposta 1' }).click();
   await expect(page.getByText('Como você testaria a soma diária por loja?')).toBeVisible();
   await shot(page, '19-defesa-segunda-pergunta');
-  await page.getByRole('button', { name: 'Começar resposta 2' }).click();
-  await expect(page.getByText('Gravando. O envio começa automaticamente ao fim do tempo.')).toBeVisible();
-  await page.clock.fastForward(76_000);
+  await page.getByLabel('Sua resposta 2').fill('Minha resposta 2');
+  await page.getByRole('button', { name: 'Enviar resposta 2' }).click();
   await expect(page.getByText('Você disse “Resposta 1”. Como conferiu a deduplicação?')).toBeVisible();
-  await page.getByRole('button', { name: 'Começar resposta 3' }).click();
-  await expect(page.getByText('Gravando. O envio começa automaticamente ao fim do tempo.')).toBeVisible();
-  await page.clock.fastForward(76_000);
+  await page.getByLabel('Sua resposta 3').fill('Minha resposta 3');
+  await page.getByRole('button', { name: 'Enviar resposta 3' }).click();
   await expect(page.getByRole('heading', { name: 'Defesa concluída' })).toBeVisible();
   await expect(page.getByText('Avaliação registrada.')).toBeVisible();
   expect(sent).toBe(3);
   await shot(page, '20-defesa-concluida');
 });
 
-test('sair durante a gravação não envia uma resposta parcial', async ({ page }) => {
+test('sair com texto digitado e não enviado não registra resposta', async ({ page }) => {
   await page.goto('/cadastro');
   await page.getByLabel('Nome').fill('Saída antecipada');
   await page.getByLabel('E-mail').fill(`saida-${randomBytes(4).toString('hex')}@example.test`);
@@ -96,15 +90,14 @@ test('sair durante a gravação não envia uma resposta parcial', async ({ page 
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{"transcript":"parcial"}' });
   });
   await page.goto(`/tentativas/${attemptId}/defesa`);
-  await page.getByRole('button', { name: 'Começar resposta 1' }).click();
-  await expect(page.getByText('Gravando. O envio começa automaticamente ao fim do tempo.')).toBeVisible();
-  await shot(page, '23-defesa-gravando-antes-de-sair');
+  await page.getByLabel('Sua resposta 1').fill('Rascunho ainda não enviado');
+  await shot(page, '23-defesa-digitando-antes-de-sair');
   await page.getByRole('link', { name: 'Trilhas' }).click();
   await expect(page).toHaveURL(/\/trilhas$/);
   await page.waitForTimeout(500);
   expect(uploads).toBe(0);
   await page.goto(`/tentativas/${attemptId}/defesa`);
-  await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeVisible();
   await shot(page, '24-defesa-sem-resposta-parcial');
 });
 
@@ -155,8 +148,8 @@ test('transcrição retoma resposta salva e bloqueia novo áudio para o mesmo í
   expect(earlyDecision.status()).toBe(409);
   expect(await earlyDecision.text()).toContain('Conclua a entrevista antes da decisão');
   await page.goto(`/tentativas/${attemptId}/defesa`);
-  await expect(page.getByRole('button', { name: 'Começar resposta 2' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Enviar resposta 2' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toHaveCount(0);
   await shot(page, '21-defesa-retomada');
 });
 

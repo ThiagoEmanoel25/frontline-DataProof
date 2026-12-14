@@ -63,7 +63,7 @@ test('A9: os três perfis percorrem o mesmo fluxo de tentativa e envio', async (
     {
       // Todos os perfis abrem a entrevista com IA a partir das justificativas.
       await expect(page).toHaveURL(challengeUrl.replace(/\/desafio$/, '/defesa'));
-      await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeVisible();
       await expect(page.getByText(/Comparei os identificadores para remover duplicatas/)).toBeVisible();
       await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-${profile.id}-entrevista-sem-csv.png`, fullPage: true });
       await page.goto(challengeUrl);

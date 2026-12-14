@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getSession } from '@/server/session';
+import { z } from 'zod';
+import { getSession, type Session } from '@/server/session';
 import { NotFoundError, PolicyError } from '@/server/learning';
 import { audioInputSchema, hasAudioSignature, MAX_AUDIO_BYTES } from '@/domain/defense-audio';
-import { defenseProgress, transcribeAnswer } from '@/server/transcription';
+import { defenseProgress, MAX_TYPED_ANSWER_CHARS, saveTypedAnswer, transcribeAnswer } from '@/server/transcription';
 
 const MAX_MULTIPART_BYTES = MAX_AUDIO_BYTES + 64 * 1024;
 
@@ -27,9 +28,25 @@ async function boundedFormData(req: Request) {
   return new Request(req.url, { method: 'POST', headers: { 'content-type': req.headers.get('content-type')! }, body }).formData().catch(() => null);
 }
 
+const typedSchema = z.object({ questionIndex: z.union([z.literal(0), z.literal(1), z.literal(2)]), text: z.string().max(MAX_TYPED_ANSWER_CHARS + 500) });
+
+async function typedAnswer(req: Request, session: Session, id: string) {
+  const input = typedSchema.safeParse(await req.json().catch(() => null));
+  if (!input.success) return new NextResponse('Resposta inválida', { status: 400 });
+  try {
+    const transcript = await saveTypedAnswer(session, id, input.data.questionIndex, input.data.text);
+    return NextResponse.json({ transcript }, { headers: { 'cache-control': 'private, no-store' } });
+  } catch (error) {
+    if (error instanceof NotFoundError) return new NextResponse('Não encontrado', { status: 404 });
+    if (error instanceof PolicyError) return new NextResponse(error.message, { status: 409 });
+    throw error;
+  }
+}
+
 export async function POST(req: Request, ctx: RouteContext<'/tentativas/[id]/defesa/transcricao'>) {
   const session = await getSession();
   if (!session) return new NextResponse('Não autenticado', { status: 401 });
+  if (req.headers.get('content-type')?.startsWith('application/json')) return typedAnswer(req, session, (await ctx.params).id);
   const form = await boundedFormData(req);
   if (!form) return new NextResponse('Áudio inválido ou grande demais', { status: 413 });
   const audio = form.get('audio');

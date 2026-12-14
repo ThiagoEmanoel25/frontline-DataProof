@@ -118,14 +118,14 @@ export default async function Desafio({ params }: PageProps<'/tentativas/[id]/de
 function ConsentCard({ attemptId, includesDefense }: { attemptId: string; includesDefense: boolean }) {
   return (<section className="card" aria-label="Consentimento"><h3>Antes de começar: uso dos seus dados</h3>
     <p className="small muted">A prova mede sinais da câmera e do microfone no navegador e registra eventos de integridade. Leia os detalhes antes de aceitar.</p>
-    {includesDefense && <p className="small muted">Na entrevista, a OpenAI recebe trechos das suas justificativas para gerar perguntas e o áudio que você gravar para transcrever as respostas.</p>}
+    {includesDefense && <p className="small muted">Na entrevista, a OpenAI recebe trechos das suas justificativas para gerar perguntas e as respostas que você escrever para avaliar a entrevista.</p>}
     <details className="challenge-disclosure"><summary>Como seus dados são usados</summary>
     <ul className="small">
       <li><b>Finalidade:</b> garantir a integridade da prova e da certificação.</li>
       <li><b>Correção:</b> quando ativada, o DataProof envia suas respostas e justificativas à OpenAI para avaliar a prova.</li>
       <li><b>Check-in:</b> antes da prova, uma selfie e uma foto do seu documento com foto são guardadas para confirmar sua identidade. Só a equipe de avaliação vê essas fotos.</li>
       <li><b>Câmera e microfone:</b> são medidos só no seu navegador, sem gravação contínua. Uma foto só é guardada quando há alerta.</li>
-      {includesDefense && <li><b>Entrevista com IA:</b> até três respostas gravadas, de 75 segundos cada. A OpenAI recebe trechos das suas justificativas para gerar as perguntas, o áudio para transcrever e as transcrições para preparar a última pergunta e avaliar a conversa. O DataProof não guarda o áudio. As transcrições expiram após 7 dias.</li>}
+      {includesDefense && <li><b>Entrevista com IA:</b> três respostas escritas. A OpenAI recebe trechos das suas justificativas para gerar as perguntas e as suas respostas para preparar a última pergunta e avaliar a conversa. As respostas expiram após 7 dias.</li>}
       <li><b>Saída da prova:</b> trocar de aba, perder o foco ou sair da tela cheia desclassifica a tentativa e bloqueia a retomada. Recarregar retoma apenas se a tentativa continuar aberta.</li>
       <li><b>Outros eventos:</b> colar texto, abrir a prova em outra aba, usar um segundo monitor e falar sem parar por 10 s ou mais são registrados e contam para um índice de integridade.</li>
       <li><b>Retenção:</b> {RETENTION_DAYS} dias; depois eventos e fotos (inclusive as do check-in) são apagados automaticamente.</li>

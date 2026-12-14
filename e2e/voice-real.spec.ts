@@ -6,7 +6,7 @@ import { CONSENT_VERSION } from '../src/domain/integrity';
 test.skip(process.env.E2E_OPENAI_LIVE !== '1', 'Requer E2E_OPENAI_LIVE=1 para usar o provedor real.');
 test.setTimeout(240_000);
 
-test('voz no microfone falso percorre transcrição, acompanhamento e avaliação reais', async ({ page }) => {
+test('defesa escrita percorre acompanhamento e avaliação reais', async ({ page }) => {
   await page.goto('/cadastro');
   await page.getByLabel('Nome').fill('Defesa de teste');
   await page.getByLabel('E-mail').fill(`voz-real-${randomBytes(4).toString('hex')}@example.test`);
@@ -38,15 +38,12 @@ test('voz no microfone falso percorre transcrição, acompanhamento e avaliaçã
     });
 
     await page.goto(`/tentativas/${attemptId}/defesa`);
-    await page.clock.install();
     for (let index = 1; index <= 3; index++) {
-      await page.getByRole('button', { name: `Começar resposta ${index}` }).click();
-      // O arquivo WAV tem fala por 7 s; depois antecipamos o timer de 75 s da página.
-      await page.waitForTimeout(8_000);
-      await page.clock.fastForward(76_000);
+      await page.getByLabel(`Sua resposta ${index}`).fill('Eu removi os pedidos repetidos pela chave do pedido. Comparei a receita da loja antes e depois da limpeza.');
+      await page.getByRole('button', { name: `Enviar resposta ${index}` }).click();
       await expect(page.locator('.defense-chat-student')).toHaveCount(index, { timeout: 45_000 });
       if (index === 2) {
-        await expect(page.getByRole('button', { name: 'Começar resposta 3' })).toBeVisible({ timeout: 45_000 });
+        await expect(page.getByRole('button', { name: 'Enviar resposta 3' })).toBeVisible({ timeout: 45_000 });
         const answers = await database.collection('defenseAnswers').find({ attemptId, status: 'complete' }).toArray();
         const question = (await database.collection('submissions').findOne({ _id: submissionId }))?.followupQuestion;
         expect(question?.text).toBeTruthy();

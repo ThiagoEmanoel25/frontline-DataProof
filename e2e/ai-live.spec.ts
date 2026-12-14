@@ -36,7 +36,7 @@ test('gera perguntas e avalia defesa com o modelo real usando dados sintéticos'
       ] },
     });
     await page.goto(`/tentativas/${attemptId}/defesa`);
-    await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeVisible({ timeout: 45_000 });
     const submission = await database.collection('submissions').findOne({ _id: submissionId });
     expect(submission?.interviewQuestions?.questions).toHaveLength(2);
     for (const question of submission!.interviewQuestions.questions) {

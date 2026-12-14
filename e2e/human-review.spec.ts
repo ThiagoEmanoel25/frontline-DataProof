@@ -85,7 +85,7 @@ test('revisão humana reabre defesa quando as duas falas expiram antes do acompa
     await expect(page.getByRole('link', { name: 'Responder novamente' })).toBeVisible();
     await shot(page, '33-defesa-reaberta-resultado');
     await page.getByRole('link', { name: 'Responder novamente' }).click();
-    await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeVisible();
     await expect(page.getByText('Resposta antiga 0')).toHaveCount(0);
     expect((await (await page.request.get(`/tentativas/${attemptId}/defesa/transcricao`)).json()).followupQuestion).toBeNull();
     await shot(page, '34-defesa-reaberta-primeira');

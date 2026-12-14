@@ -428,7 +428,7 @@ export const ROADMAP_PHASES: readonly RoadmapPhase[] = [
       'Integração das cinco frentes paralelas para a demonstração completa: avaliação de código + saída, defesa autoral e bloqueio nativo no desktop.',
     deliverables: [
       'Envio de código + saída com revisão técnica por IA nas trilhas Data, Full Stack e AI Engineer',
-      'Defesa em áudio sobre a entrega do candidato, rubrica justificada e fluxo de contestação humana',
+      'Defesa escrita sobre a entrega do candidato, rubrica justificada e fluxo de contestação humana',
       'Fork DataProof Exam para Windows (base Safe Exam Browser, MPL 2.0) com validação no servidor',
       'Protótipo de verificação pública /verify com QR Code, assinatura Ed25519 e revogação ao vivo',
     ],

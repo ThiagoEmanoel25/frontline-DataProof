@@ -3,7 +3,7 @@ import { MongoServerError, ObjectId } from 'mongodb';
 import { MAX_AUDIO_BYTES } from '@/domain/defense-audio';
 import type { DefenseAnswerDoc, AttemptDoc } from './db';
 import type { Session } from './session';
-import { defenseProgress, transcribeAnswer, TRANSCRIPTION_PROCESSING_LEASE_MS } from './transcription';
+import { defenseProgress, saveTypedAnswer, transcribeAnswer, TRANSCRIPTION_PROCESSING_LEASE_MS } from './transcription';
 
 vi.mock('server-only', () => ({}));
 const mocked = vi.hoisted(() => ({
@@ -90,6 +90,17 @@ describe('posse da transcrição e progresso da defesa', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  it('resposta digitada vira transcrição completa sem chamar a OpenAI e não duplica', async () => {
+    expect(await saveTypedAnswer(session, attemptId.toHexString(), 0, `  ${transcript}  `)).toBe(transcript);
+    expect(stored).toMatchObject({ status: 'complete', transcript, questionIndex: 0 });
+    expect(marked).toBe(1);
+    expect(fetch).not.toHaveBeenCalled();
+    await expect(saveTypedAnswer(session, attemptId.toHexString(), 0, transcript)).rejects.toThrow(/processada ou foi respondida/);
+    await expect(saveTypedAnswer(session, attemptId.toHexString(), 1, '  ...  ')).rejects.toThrow(/2000 caracteres/);
+    await expect(saveTypedAnswer(session, attemptId.toHexString(), 1, 'a'.repeat(2001))).rejects.toThrow(/2000 caracteres/);
+    await expect(saveTypedAnswer(session, attemptId.toHexString(), 2, transcript)).rejects.toThrow(/respostas anteriores faltam/);
   });
 
   it('retoma uma claim órfã depois do prazo curto, sem esperar o TTL de sete dias', async () => {

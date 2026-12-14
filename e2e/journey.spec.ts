@@ -118,7 +118,7 @@ test('jornada Data Engineer: cadastro, desafio e isolamento', async ({ page, bro
   await expect(progress).toHaveText(`Questão ${total} de ${total}`);
   await page.getByRole('button', { name: 'Enviar prova final' }).click();
   await expect(page).toHaveURL(`${attemptUrl}/defesa`);
-  await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false);
   await shot(page, '10-entrevista-apos-prova');
   await page.goto(`${attemptUrl}/desafio`);

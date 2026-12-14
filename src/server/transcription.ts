@@ -32,6 +32,37 @@ export async function defenseProgress(session: Session, attemptId: string) {
   return { completed: [...completed].sort(), transcripts: answers.map(x => ({ questionIndex: x.questionIndex, transcript: x.transcript ?? '' })), followupQuestion: currentFollowup(submission, attempt) };
 }
 
+export const MAX_TYPED_ANSWER_CHARS = 2_000;
+
+/** Resposta digitada: entra direto como transcrição, sem passar pela OpenAI. */
+export async function saveTypedAnswer(session: Session, attemptId: string, questionIndex: 0 | 1 | 2, rawText: string) {
+  const text = rawText.trim();
+  if (!hasRecognizableSpeech(text) || text.length > MAX_TYPED_ANSWER_CHARS) throw new PolicyError(`Escreva uma resposta com até ${MAX_TYPED_ANSWER_CHARS} caracteres.`);
+  const attempt = await getOwnDefenseAttempt(session, attemptId);
+  if (!hasConsent(attempt.consent)) throw new PolicyError('Aceite o termo atualizado antes da defesa.');
+  const d = await db();
+  const submission = await col.submissions(d).find({ attemptId: attempt._id }).sort({ createdAt: -1 }).limit(1).next();
+  if (!submission?.interviewQuestions || (questionIndex < 2 ? !submission.interviewQuestions.questions[questionIndex]
+    : !currentFollowup(submission, attempt) || ![0, 1].every(index => attempt.defenseAnsweredIndices?.includes(index)))) {
+    throw new PolicyError('A pergunta ainda não foi gerada ou as respostas anteriores faltam.');
+  }
+  if (attempt.defenseAnsweredIndices?.includes(questionIndex)) throw new PolicyError('Esta pergunta já foi respondida.');
+  const answers = col.defenseAnswers(d);
+  const now = new Date();
+  const answer = { submissionId: submission._id, userId: session.userId, status: 'complete' as const, transcript: text,
+    createdAt: now, expiresAt: new Date(now.getTime() + TRANSCRIPT_RETENTION_DAYS * 86_400_000) };
+  const prior = attempt.defenseReopenedAt && await answers.findOne({ attemptId: attempt._id, questionIndex, createdAt: { $lt: attempt.defenseReopenedAt } });
+  try {
+    if (prior) await answers.updateOne({ _id: prior._id, createdAt: prior.createdAt }, { $set: answer });
+    else await answers.insertOne({ _id: new ObjectId(), attemptId: attempt._id, questionIndex, ...answer });
+  } catch (error) {
+    if (error instanceof MongoServerError && error.code === 11000) throw new PolicyError('Esta pergunta já está sendo processada ou foi respondida.');
+    throw error;
+  }
+  await col.attempts(d).updateOne({ _id: attempt._id }, { $addToSet: { defenseAnsweredIndices: questionIndex } });
+  return text;
+}
+
 /** Grava apenas a transcrição por sete dias; a marca de conclusão continua após o TTL. */
 export async function transcribeAnswer(session: Session, attemptId: string, questionIndex: 0 | 1 | 2, mimeType: 'audio/webm' | 'audio/ogg' | 'audio/mp4', bytes: Uint8Array) {
   if (!bytes.length || bytes.length > MAX_AUDIO_BYTES) throw new PolicyError('Áudio vazio ou grande demais.');

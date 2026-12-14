@@ -29,7 +29,7 @@ test('prova só com alternativas mantém o envio e explica por que a decisão es
   await page.getByRole('button', { name: 'Enviar prova final' }).click();
   await expect(page).toHaveURL(new RegExp(`${base}/defesa$`));
   await expect(page.getByRole('heading', { name: 'Faltam trechos para a entrevista' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Começar resposta/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Enviar resposta/ })).toHaveCount(0);
   await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-defesa-sem-material.png`, fullPage: true });
   await page.getByRole('link', { name: 'Consultar situação da tentativa' }).click();
   await expect(page).toHaveURL(new RegExp(`${base}/resultado$`));

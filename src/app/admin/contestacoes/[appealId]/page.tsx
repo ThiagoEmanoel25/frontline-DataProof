@@ -36,7 +36,7 @@ export default async function Revisao({ params }: PageProps<'/admin/contestacoes
       <p><b>Evento registrado:</b> {attempt?.disqualification ? EVENT_LABELS[attempt.disqualification.reason] : 'Desclassificação por integridade'}.</p>
       {attempt?.disqualification && <p className="small muted">Registrada em {attempt.disqualification.at.toLocaleString('pt-BR')}.</p>}
       <p style={{ marginBottom: 0 }}><Link href={`/admin/integridade/${appeal.attemptId.toHexString()}`}>Ver eventos de integridade da tentativa</Link></p>
-    </section> : <section className="card"><h2>Defesa sem avaliação</h2><p>As transcrições expiraram antes da avaliação. O áudio não foi guardado; não há base para atribuir nota à defesa. A revisão pode autorizar novas respostas.</p></section>}
+    </section> : <section className="card"><h2>Defesa sem avaliação</h2><p>As respostas da entrevista expiraram antes da avaliação; não há base para atribuir nota à defesa. A revisão pode autorizar novas respostas.</p></section>}
     <section className="card"><h2>Contestação do aluno</h2><p>{appeal.reason}</p></section>
     {appeal.review ? <section className="card" aria-label="Revisão concluída"><h2>Revisão concluída: {LABEL[appeal.review.outcome]}</h2><p>{appeal.review.reason}</p></section>
       : <section className="card" aria-label="Registrar revisão"><h2>Registrar revisão</h2>

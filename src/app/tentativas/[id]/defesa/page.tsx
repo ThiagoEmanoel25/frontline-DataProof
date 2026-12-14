@@ -31,12 +31,12 @@ async function loadInterview(session: Session, id: string) {
 
 function DefenseConsent({ id }: { id: string }) {
   return <section className="defense-panel" aria-label="Consentimento para a entrevista">
-  <h2>Antes de usar o microfone</h2>
-  <p>A OpenAI recebe trechos da prova para gerar perguntas. Você responde a três perguntas em áudio, com até 75 segundos cada. A OpenAI transcreve o áudio e usa as transcrições para elaborar a última pergunta e avaliar suas respostas.</p>
-  <p>O DataProof não armazena o áudio. A transcrição expira em 7 dias e a avaliação pode ficar registrada. Você pode contestar decisões e pedir revisão humana.</p>
+  <h2>Antes de começar a entrevista</h2>
+  <p>A OpenAI recebe trechos da prova para gerar perguntas. Você responde a três perguntas por escrito. A OpenAI usa suas respostas para elaborar a última pergunta e avaliar a entrevista.</p>
+  <p>Suas respostas expiram em 7 dias e a avaliação pode ficar registrada. Você pode contestar decisões e pedir revisão humana.</p>
   <ActionForm action={acceptDefenseConsent} submit="Aceitar e abrir entrevista">
     <input type="hidden" name="attemptId" value={id} />
-    <label className="defense-consent"><input type="checkbox" name="aceite" required /> Li e aceito o uso das minhas respostas em áudio para a entrevista.</label>
+    <label className="defense-consent"><input type="checkbox" name="aceite" required /> Li e aceito o uso das minhas respostas escritas para a entrevista.</label>
   </ActionForm>
 </section>;
 }
@@ -51,7 +51,7 @@ export default async function Defesa({ params }: PageProps<'/tentativas/[id]/def
     <header className="defense-intro">
       <p className="defense-kicker">Entrevista após a prova</p>
       <h1>{ready ? 'Defesa da sua entrega' : 'Defesa técnica'}</h1>
-      <p>{ready ? 'Explique suas escolhas em voz alta. Suas respostas aparecem aqui depois da transcrição.' : interview.status === 'missing_material' ? 'Sua prova foi enviada.' : 'Converse sobre as decisões da sua entrega.'}</p>
+      <p>{ready ? 'Explique suas escolhas por escrito. Suas respostas aparecem aqui depois do envio.' : interview.status === 'missing_material' ? 'Sua prova foi enviada.' : 'Converse sobre as decisões da sua entrega.'}</p>
     </header>
     {interview.status === 'consent' && <DefenseConsent id={id} />}
     {interview.status === 'missing_material' && <section className="defense-panel" aria-labelledby="missing-material">

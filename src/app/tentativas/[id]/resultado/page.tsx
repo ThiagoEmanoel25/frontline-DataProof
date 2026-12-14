@@ -59,7 +59,7 @@ export default async function Resultado({ params }: PageProps<'/tentativas/[id]/
         : <p>Esta tentativa aguarda a correção da prova e a avaliação da entrevista.</p>}
       {appeal?.kind === 'expired_defense' && (appeal.review ? <p role="status">Nova defesa autorizada. <Link href={`/tentativas/${id}/defesa`}>Responder novamente</Link>.</p>
         : <p role="status">Seu pedido está em revisão humana.</p>)}
-      {reviewAvailable && <><p>As transcrições expiraram antes da avaliação. Uma pessoa pode autorizar nova defesa; o áudio anterior não foi guardado.</p>
+      {reviewAvailable && <><p>As respostas da entrevista expiraram antes da avaliação. Uma pessoa pode autorizar nova defesa.</p>
         <ActionForm action={requestReviewForExpiredDefense} submit="Solicitar revisão humana"><input type="hidden" name="attemptId" value={id} /></ActionForm></>}
     </section> : <>
       <section className="card" aria-label={decisionLabel}>

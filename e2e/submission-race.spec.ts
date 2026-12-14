@@ -47,7 +47,7 @@ test('a defesa espera envio em andamento e fecha entregas posteriores', async ({
     await d.collection('attempts').updateOne({ _id: attemptId }, { $unset: { submissionReservation: '' } });
 
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Começar resposta 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enviar resposta 1' })).toBeVisible();
     expect((await d.collection('attempts').findOne({ _id: attemptId }))?.defenseStartedAt).toBeInstanceOf(Date);
     await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-defesa-travada.png`, fullPage: true });
 

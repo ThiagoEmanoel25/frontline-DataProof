@@ -37,4 +37,8 @@ body:has(.defense-page) header.top nav .btn{color:#1c0906}
 .defense-finished>p{color:#d5c7b8}
 .defense-result{display:inline-flex;gap:14px;align-items:center;margin-top:24px;color:#c9b8a8;font-size:14px;font-weight:600;text-decoration:none}
 .defense-result span{color:#e2603c}
-@media(max-width:700px){.defense-page{padding:0 20px 64px}.defense-back{margin:24px 0 38px}.defense-intro{margin-bottom:32px}.defense-intro h1{font-size:clamp(39px,10vw,54px)}.defense-intro>p:last-child{font-size:15px}.defense-panel{padding:24px 18px}.defense-page .defense-chat p{max-width:92%;padding:14px 16px;font-size:14px}.defense-controls{display:grid;padding:16px}.defense-controls button{width:100%}.defense-result{margin-top:28px}}
+@media(max-width:700px){.defense-page{padding:0 20px 64px}.defense-back{margin:24px 0 38px}.defense-intro{margin-bottom:32px}.defense-intro h1{font-size:clamp(39px,10vw,54px)}.defense-intro>p:last-child{font-size:15px}.defense-panel{padding:24px 18px}.defense-page .defense-chat p{max-width:92%;padding:14px 16px;font-size:14px}.defense-controls{display:grid;grid-template-columns:minmax(0,1fr);padding:16px}.defense-controls button{width:100%}.defense-result{margin-top:28px}}
+.defense-typed{flex-basis:100%;width:100%;display:grid;gap:10px}
+.defense-typed label{color:#d5c7b8;font-size:14px}
+.defense-typed textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #43322a;border-radius:10px;background:#0d0b0a;color:#f3ebe2;font:inherit;resize:vertical}
+.defense-typed button{justify-self:end}
