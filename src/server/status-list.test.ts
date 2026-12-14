@@ -34,7 +34,7 @@ afterEach(() => vi.clearAllMocks());
 describe('lista de status portátil', () => {
   it('codifica e decodifica em base64url comprimido (GZIP)', () => {
     const bits = new Uint8Array(STATUS_LIST_BYTES);
-    bits[0] = 0b0000_0001;
+    bits[0] = 0b1000_0000;
     const encoded = encodeStatusList(bits);
     expect(encoded.startsWith('u')).toBe(true);
     expect(encoded).not.toContain('+');

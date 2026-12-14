@@ -12,8 +12,8 @@ describe('bitstring da lista de status', () => {
     expect(getStatusBit(bits, 9)).toBe(true);
     expect(getStatusBit(bits, 1)).toBe(false);
     expect(getStatusBit(bits, 8)).toBe(false);
-    expect(bits[0]).toBe(0b0000_0001);
-    expect(bits[1]).toBe(0b0000_0010);
+    expect(bits[0]).toBe(0x80);
+    expect(bits[1]).toBe(0x40);
   });
 
   it('recusa índice fora da lista e lista com tamanho errado', () => {

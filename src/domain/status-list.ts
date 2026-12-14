@@ -12,16 +12,17 @@ function assertBits(bits: Uint8Array) {
   if (bits.length !== STATUS_LIST_BYTES) throw new RangeError('Lista de status com tamanho inválido.');
 }
 
+// A especificação põe o índice 0 no bit mais à esquerda de cada byte; verificadores externos leem assim.
 export function setStatusBit(bits: Uint8Array, index: number) {
   assertIndex(index);
   assertBits(bits);
-  bits[index >> 3] |= 1 << (index & 7);
+  bits[index >> 3] |= 0x80 >> (index & 7);
 }
 
 export function getStatusBit(bits: Uint8Array, index: number): boolean {
   assertIndex(index);
   assertBits(bits);
-  return (bits[index >> 3] & (1 << (index & 7))) !== 0;
+  return (bits[index >> 3] & (0x80 >> (index & 7))) !== 0;
 }
 
 export type BitstringStatusListEntry = {
