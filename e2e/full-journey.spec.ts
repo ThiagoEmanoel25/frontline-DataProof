@@ -103,7 +103,7 @@ for (const profile of PROFILES) {
   test.describe(`F12: jornada completa ${profile.title}`, () => {
     test.beforeEach(async () => {
       test.setTimeout(180_000);
-      // O orçamento global de correções A7 (20 chamadas) é do produto; cada cenário começa com ele zerado.
+      // O orçamento global de correções A7 (teto de chamadas) é do produto; cada cenário começa com ele zerado.
       await withDb(database => database.collection('aiBudget').deleteMany({}));
     });
 

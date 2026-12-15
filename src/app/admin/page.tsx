@@ -23,7 +23,7 @@ export default async function Admin() {
             <p><Link href="/admin/integridade"><Icon name="shield-check" className="ad-ic" />Integridade das provas →</Link></p>
             <p><Link href="/admin/contestacoes"><Icon name="users" className="ad-ic" />Contestações para revisão →</Link></p>
             <p><Link href="/admin/credenciais"><Icon name="key" className="ad-ic" />Credenciais emitidas →</Link></p>
-            {process.env.ADMIN_INSIGHTS_ENABLED === '1' && <p><Link href="/admin/indicadores"><Icon name="activity" className="ad-ic" />Indicadores das trilhas →</Link></p>}
+            {process.env.ADMIN_INSIGHTS_ENABLED !== '0' && <p><Link href="/admin/indicadores"><Icon name="activity" className="ad-ic" />Indicadores das trilhas →</Link></p>}
           </div>
         </div>
         <h2 className="ad-h2">Tentativas recentes</h2>

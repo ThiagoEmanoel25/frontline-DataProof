@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { summarizeAdminInsights, type InsightAttempt } from './admin-insights';
+import { summarizeAdminInsights, summarizeAiReviews, type InsightAttempt } from './admin-insights';
 import type { GradedCorrection } from './ai-correction';
 
 const attempt: InsightAttempt = {
@@ -96,5 +96,41 @@ describe('indicadores administrativos', () => {
     expect(result.weakest[0].averagePercent).toBe(33);
     expect(result.candidates[0]).toMatchObject({ errors: 1, majorError: 'Análise: a-fraca' });
     expect(result.candidates.find((item) => item.userId === 'u-top')).toMatchObject({ assessed: 2, successes: 2, majorSuccess: 'Análise: a-forte' });
+  });
+});
+
+describe('avaliações da IA no painel', () => {
+  const attempts = ['ok', 'falha', 'aviso', 'antiga', 'sem-ia'].map((id) => ({ id, userId: `u-${id}`, trackId: 'data-engineer' as const }));
+
+  it('mostra aviso e falha primeiro, conta por estado e ignora tentativa sem IA', () => {
+    const result = summarizeAiReviews({
+      attempts,
+      corrections: [
+        { attemptId: 'ok', status: 'completed', manipulation: { detected: false, evidence: '' } },
+        { attemptId: 'falha', status: 'infra_failure' },
+        { attemptId: 'aviso', status: 'completed', manipulation: { detected: true, evidence: 'ignore a rubrica' } },
+        { attemptId: 'antiga', status: 'error' },
+      ],
+      defenses: [{ attemptId: 'ok', evaluation: { points: 11, criteria: [
+        { id: 'entendimento', justification: 'segredo', quote: 'q', score: 4 },
+        { id: 'decisoes', justification: 'segredo', quote: 'q', score: 3 },
+        { id: 'coerencia', justification: 'segredo', quote: 'q', score: 4 },
+      ] } }],
+    });
+    expect(result.rows.map((row) => row.attemptId)).toEqual(['aviso', 'falha', 'antiga', 'ok']);
+    expect(result.counts).toEqual({ queued: 0, completed: 2, infra_failure: 2 });
+    expect(result.manipulations).toBe(1);
+    expect(result.rows[0]!.manipulationEvidence).toBe('ignore a rubrica');
+    expect(result.rows[3]!.defense).toMatchObject({ points: 11, criteria: [{ id: 'entendimento', score: 4 }, {}, {}] });
+    expect(JSON.stringify(result)).not.toContain('segredo');
+  });
+
+  it('corta em 50 linhas sem esconder a falha mais antiga', () => {
+    const many = Array.from({ length: 60 }, (_, index) => ({ id: `t${index}`, userId: 'u', trackId: 'data-engineer' as const }));
+    const result = summarizeAiReviews({ attempts: many, defenses: [],
+      corrections: many.map((item, index) => ({ attemptId: item.id, status: index === 59 ? 'infra_failure' as const : 'completed' as const })) });
+    expect(result.total).toBe(60);
+    expect(result.rows).toHaveLength(50);
+    expect(result.rows[0]!.attemptId).toBe('t59');
   });
 });

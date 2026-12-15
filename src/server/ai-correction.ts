@@ -6,8 +6,8 @@ import { AI_MODEL, aiPromptVersion, requestAiCorrection } from './ai-grading';
 import { validateCandidateAnswers } from '@/domain/candidate-answers';
 import { normalizeAiCorrectionStatus, storedStatusesOf, transitionAiCorrection } from '@/domain/ai-correction-status';
 
-/** Teto conservador do projeto: 20 chamadas, uma por tentativa, inclusive falhas cobradas. */
-export const A7_MAX_AUTOMATIC_CALLS = 20;
+/** Teto total do projeto (não zera sozinho): uma chamada por correção, inclusive falhas cobradas e novas tentativas. */
+export const A7_MAX_AUTOMATIC_CALLS = 200;
 
 async function reserveAiCall(database: Awaited<ReturnType<typeof db>>) {
   try {

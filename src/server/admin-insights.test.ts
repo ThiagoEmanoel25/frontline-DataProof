@@ -11,9 +11,12 @@ const mocked = vi.hoisted(() => ({
   attemptsToArray: vi.fn(),
   correctionsToArray: vi.fn(),
   usersToArray: vi.fn(),
+  submissionsToArray: vi.fn(),
+  budgetFindOne: vi.fn(),
 }));
 
 vi.mock('./session', () => ({ requireAdmin: mocked.requireAdmin }));
+vi.mock('./ai-correction', () => ({ A7_MAX_AUTOMATIC_CALLS: 200 }));
 vi.mock('./db', () => ({
   db: mocked.db,
   col: {
@@ -22,6 +25,8 @@ vi.mock('./db', () => ({
       find: () => ({ sort: () => ({ limit: () => ({ toArray: mocked.attemptsToArray }) }) }),
     }),
     aiCorrections: () => ({ find: () => ({ toArray: mocked.correctionsToArray }) }),
+    submissions: () => ({ find: () => ({ sort: () => ({ toArray: mocked.submissionsToArray }) }) }),
+    aiBudget: () => ({ findOne: mocked.budgetFindOne }),
     users: () => ({ find: () => ({ toArray: mocked.usersToArray }) }),
   },
 }));
@@ -33,6 +38,8 @@ describe('indicadores administrativos no servidor', () => {
     vi.clearAllMocks();
     mocked.requireAdmin.mockResolvedValue({ userId: new ObjectId(), role: 'admin', name: 'Admin' });
     mocked.db.mockResolvedValue({});
+    mocked.submissionsToArray.mockResolvedValue([]);
+    mocked.budgetFindOne.mockResolvedValue(null);
   });
 
   it('retorna resumo vazio quando não há tentativas no período', async () => {
@@ -43,6 +50,8 @@ describe('indicadores administrativos no servidor', () => {
     expect(insights.totalAttempts).toBe(0);
     expect(insights.sampledAttempts).toBe(0);
     expect(insights.candidates).toEqual([]);
+    expect(insights.reviews.rows).toEqual([]);
+    expect(insights.aiCalls).toEqual({ used: 0, limit: 200 });
     expect(mocked.correctionsToArray).not.toHaveBeenCalled();
     expect(mocked.usersToArray).not.toHaveBeenCalled();
   });
@@ -75,17 +84,27 @@ describe('indicadores administrativos no servidor', () => {
       { _id: a2, userId: u2, trackId: 'data-engineer', privateExam, candidateAnswers: [{ kind: 'analysis', questionId: 'q1', selectedOptionId: 'b', justification: '' }] },
     ]);
     mocked.correctionsToArray.mockResolvedValueOnce([
-      { _id: a1, grade },
-      { _id: a2, grade },
+      { _id: a1, status: 'completed', grade },
+      { _id: a2, status: 'infra_failure' },
     ]);
+    mocked.submissionsToArray.mockResolvedValueOnce([
+      { attemptId: a1, defenseEvaluation: { points: 5, criteria: [] } },
+      { attemptId: a1, defenseEvaluation: { points: 12, criteria: [] } },
+    ]);
+    mocked.budgetFindOne.mockResolvedValueOnce({ _id: 'a7', requests: 7 });
     mocked.usersToArray.mockResolvedValueOnce([{ _id: u1, name: 'Ana', email: 'ana@example.test' }]);
 
     const insights = await getAdminInsights();
-    expect(insights.correctedAttempts).toBe(2);
-    expect(insights.displayedCandidates).toBe(2);
+    expect(insights.correctedAttempts).toBe(1);
+    expect(insights.displayedCandidates).toBe(1);
+    expect(insights.aiCalls).toEqual({ used: 7, limit: 200 });
+    expect(insights.reviews.counts).toEqual({ queued: 0, completed: 1, infra_failure: 1 });
     expect(insights.candidates).toEqual(expect.arrayContaining([
       expect.objectContaining({ userId: u1.toHexString(), name: 'Ana', email: 'ana@example.test' }),
-      expect.objectContaining({ userId: u2.toHexString(), name: 'Candidato removido', email: '' }),
     ]));
+    expect(insights.reviews.rows).toEqual([
+      expect.objectContaining({ userId: u2.toHexString(), name: 'Candidato removido', email: '', status: 'infra_failure' }),
+      expect.objectContaining({ userId: u1.toHexString(), name: 'Ana', defense: { points: 12, criteria: [] } }),
+    ]);
   });
 });
